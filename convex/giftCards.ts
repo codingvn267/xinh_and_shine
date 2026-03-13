@@ -1,0 +1,77 @@
+import { query, mutation } from "./_generated/server";
+import { v } from "convex/values";
+
+export const getByCode = query({
+  args: { code: v.string() },
+  handler: async (ctx, args) => {
+    const cards = await ctx.db
+      .query("giftCards")
+      .withIndex("by_code", (q) => q.eq("code", args.code))
+      .collect();
+    return cards[0] ?? null;
+  },
+});
+
+export const list = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db.query("giftCards").order("desc").take(100);
+  },
+});
+
+export const create = mutation({
+  args: {
+    amount: v.number(),
+    recipientName: v.string(),
+    recipientEmail: v.string(),
+    senderName: v.optional(v.string()),
+    message: v.optional(v.string()),
+    stripePaymentId: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const code = generateCode();
+    const oneYear = 365 * 24 * 60 * 60 * 1000;
+    return await ctx.db.insert("giftCards", {
+      code,
+      amount: args.amount,
+      balance: args.amount,
+      recipientName: args.recipientName,
+      recipientEmail: args.recipientEmail,
+      senderName: args.senderName,
+      message: args.message,
+      stripePaymentId: args.stripePaymentId,
+      isRedeemed: false,
+      createdAt: Date.now(),
+      expiresAt: Date.now() + oneYear,
+    });
+  },
+});
+
+function generateCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "XS-";
+  for (let i = 0; i < 8; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+export const redeem = mutation({
+  args: { code: v.string(), amount: v.number() },
+  handler: async (ctx, args) => {
+    const cards = await ctx.db
+      .query("giftCards")
+      .withIndex("by_code", (q) => q.eq("code", args.code))
+      .collect();
+    const card = cards[0];
+    if (!card) throw new Error("Gift card not found");
+    if (card.balance < args.amount) throw new Error("Insufficient balance");
+    if (card.expiresAt < Date.now()) throw new Error("Gift card expired");
+
+    const newBalance = card.balance - args.amount;
+    await ctx.db.patch(card._id, {
+      balance: newBalance,
+      isRedeemed: newBalance === 0,
+    });
+  },
+});

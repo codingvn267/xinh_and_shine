@@ -1,66 +1,123 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+import Link from "next/link";
+import { useLang } from "@/components/LangProvider";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+
+const testimonials = [
+  { name: "Linh N.", text: "Best hair salon experience I've ever had! The stylists are so talented.", rating: 5 },
+  { name: "Mai T.", text: "My bridal makeup was absolutely perfect. Thank you Xinh & Shine!", rating: 5 },
+  { name: "Sarah K.", text: "Amazing color work. My highlights look so natural and beautiful.", rating: 5 },
+];
 
 export default function Home() {
+  const { t } = useLang();
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <>
+      <Navbar />
+      <main>
+        {/* Hero */}
+        <section className="hero section">
+          <div className="container hero-grid">
+            <div>
+              <p className="eyebrow">{t.heroTag}</p>
+              <h1>{t.heroTitle}</h1>
+              <p className="lead">{t.heroSubtitle}</p>
+              <div className="hero-cta">
+                <Link href="/booking" className="btn btn-primary">{t.bookNow}</Link>
+                <Link href="/services" className="btn btn-outline">{t.viewServices}</Link>
+              </div>
+            </div>
+            <div className="hero-photo card-photo">
+              <div className="photo-placeholder">Hero Photo</div>
+            </div>
+          </div>
+        </section>
+
+        {/* Services Preview */}
+        <section id="services" className="section">
+          <div className="container">
+            <h2>{t.servicesTitle}</h2>
+            <p className="section-sub">{t.servicesSubtitle}</p>
+            <div className="service-grid">
+              <article className="service-card">
+                <div className="card-photo small">
+                  <div className="photo-placeholder">Hair Service Photo</div>
+                </div>
+                <h3>{t.hairTitle}</h3>
+                <ul>
+                  <li>{t.hairItem1}</li>
+                  <li>{t.hairItem2}</li>
+                  <li>{t.hairItem3}</li>
+                </ul>
+              </article>
+              <article className="service-card">
+                <div className="card-photo small">
+                  <div className="photo-placeholder">Makeup Service Photo</div>
+                </div>
+                <h3>{t.makeupTitle}</h3>
+                <ul>
+                  <li>{t.makeupItem1}</li>
+                  <li>{t.makeupItem2}</li>
+                  <li>{t.makeupItem3}</li>
+                </ul>
+              </article>
+            </div>
+            <div className="section-cta">
+              <Link href="/services" className="btn btn-outline">{t.viewServices} →</Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Gallery Preview */}
+        <section className="section gallery">
+          <div className="container">
+            <h2>{t.galleryTitle}</h2>
+            <p className="section-sub">{t.gallerySubtitle}</p>
+            <div className="gallery-grid">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="card-photo">
+                  <div className="photo-placeholder">Before/After {n}</div>
+                </div>
+              ))}
+            </div>
+            <div className="section-cta">
+              <Link href="/gallery" className="btn btn-outline">{t.galleryPageTitle} →</Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Testimonials */}
+        <section className="section">
+          <div className="container">
+            <h2>{t.testimonialsTitle}</h2>
+            <p className="section-sub">{t.testimonialsSubtitle}</p>
+            <div className="testimonial-grid">
+              {testimonials.map((review) => (
+                <div key={review.name} className="testimonial-card">
+                  <div className="stars">{"★".repeat(review.rating)}</div>
+                  <p className="testimonial-text">&ldquo;{review.text}&rdquo;</p>
+                  <p className="testimonial-author">— {review.name}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Booking CTA */}
+        <section id="booking" className="section booking">
+          <div className="container booking-box">
+            <h2>{t.bookingTitle}</h2>
+            <p>{t.bookingText}</p>
+            <div className="hero-cta">
+              <Link href="/booking" className="btn btn-primary">{t.bookNow}</Link>
+              <a href="tel:+17630000000" className="btn btn-outline">{t.callNow}</a>
+            </div>
+          </div>
+        </section>
       </main>
-    </div>
+      <Footer />
+    </>
   );
 }

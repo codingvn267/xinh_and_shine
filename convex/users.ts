@@ -1,0 +1,99 @@
+import { query, mutation } from "./_generated/server";
+import { v } from "convex/values";
+
+export const getByClerkId = query({
+  args: { clerkId: v.string() },
+  handler: async (ctx, args) => {
+    const users = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", args.clerkId))
+      .collect();
+    return users[0] ?? null;
+  },
+});
+
+export const list = query({
+  args: { role: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    if (args.role) {
+      return await ctx.db
+        .query("users")
+        .withIndex("by_role", (q) => q.eq("role", args.role as "customer" | "staff" | "admin"))
+        .collect();
+    }
+    return await ctx.db.query("users").collect();
+  },
+});
+
+export const upsert = mutation({
+  args: {
+    clerkId: v.string(),
+    email: v.string(),
+    name: v.string(),
+    phone: v.optional(v.string()),
+    avatarUrl: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const existing = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", args.clerkId))
+      .first();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        email: args.email,
+        name: args.name,
+        phone: args.phone,
+        avatarUrl: args.avatarUrl,
+      });
+      return existing._id;
+    }
+
+    return await ctx.db.insert("users", {
+      clerkId: args.clerkId,
+      email: args.email,
+      name: args.name,
+      phone: args.phone,
+      avatarUrl: args.avatarUrl,
+      role: "customer",
+      preferredLang: undefined,
+      notes: undefined,
+      totalVisits: 0,
+      lastVisitAt: undefined,
+      createdAt: Date.now(),
+    });
+  },
+});
+
+export const updateRole = mutation({
+  args: {
+    id: v.id("users"),
+    role: v.union(v.literal("customer"), v.literal("staff"), v.literal("admin")),
+  },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.id, { role: args.role });
+  },
+});
+
+export const updateNotes = mutation({
+  args: { id: v.id("users"), notes: v.string() },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.id, { notes: args.notes });
+  },
+});
+
+export const recordVisit = mutation({
+  args: { clerkId: v.string() },
+  handler: async (ctx, args) => {
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", args.clerkId))
+      .first();
+    if (user) {
+      await ctx.db.patch(user._id, {
+        totalVisits: user.totalVisits + 1,
+        lastVisitAt: Date.now(),
+      });
+    }
+  },
+});
