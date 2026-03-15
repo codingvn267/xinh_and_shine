@@ -13,13 +13,13 @@ const beVietnamPro = Be_Vietnam_Pro({
 
 export const metadata: Metadata = {
   title: {
-    default: "Xinh & Shine | Hair & Makeup",
-    template: "%s | Xinh & Shine",
+    default: "Xinh & Shine Hair Lab | Hair & Makeup",
+    template: "%s | Xinh & Shine Hair Lab",
   },
-  description: "Xinh & Shine - Bright trendy hair salon and makeup services in New Hope, Minnesota.",
+  description: "Xinh & Shine Hair Lab - Bright trendy hair salon and makeup services in New Hope, Minnesota.",
   keywords: ["hair salon", "makeup", "beauty", "New Hope", "Minnesota", "bridal makeup", "hair coloring"],
   openGraph: {
-    title: "Xinh & Shine | Hair & Makeup",
+    title: "Xinh & Shine Hair Lab | Hair & Makeup",
     description: "Premium hair salon & makeup studio.",
     type: "website",
     locale: "en_US",

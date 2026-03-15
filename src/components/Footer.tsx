@@ -9,7 +9,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="container footer-grid">
         <div>
-          <p className="brand footer-brand">Xinh &amp; Shine</p>
+          <p className="brand footer-brand">Xinh &amp; Shine Hair Lab</p>
           <p className="footer-tagline">{t.footerNote}</p>
           <div className="social-links">
             <a href="#" aria-label="Instagram" className="social-icon">IG</a>
@@ -46,7 +46,7 @@ export default function Footer() {
       </div>
 
       <div className="container footer-bottom">
-        <p>© {new Date().getFullYear()} Xinh &amp; Shine. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} Xinh &amp; Shine Hair Lab. All rights reserved.</p>
       </div>
     </footer>
   );

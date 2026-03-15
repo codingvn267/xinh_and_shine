@@ -21,11 +21,8 @@ export const seed = mutation({
     ];
 
     const makeupServices = [
-      { nameEn: "Everyday Glam Makeup", nameVi: "Trang điểm hàng ngày", price: 5500, duration: 45, desc: "Natural-looking makeup for a polished everyday look" },
       { nameEn: "Bridal Makeup", nameVi: "Trang điểm cô dâu", price: 15000, duration: 90, desc: "Long-lasting bridal look with trial included" },
       { nameEn: "Special Event Makeup", nameVi: "Trang điểm sự kiện", price: 7500, duration: 60, desc: "Glamorous makeup for prom, gala, or photoshoots" },
-      { nameEn: "Lash Extensions", nameVi: "Nối mi", price: 12000, duration: 90, desc: "Full set of classic or volume lash extensions" },
-      { nameEn: "Lash Fill", nameVi: "Bổ sung mi", price: 6000, duration: 45, desc: "2-3 week fill for existing lash extensions" },
     ];
 
     for (let i = 0; i < hairServices.length; i++) {
@@ -62,10 +59,8 @@ export const seed = mutation({
 
     // ===== Team =====
     const teamMembers = [
-      { name: "Linh Nguyen", roleEn: "Owner & Lead Stylist", roleVi: "Chủ salon & Thợ chính", bioEn: "15+ years of experience specializing in color and balayage. Linh founded Xinh & Shine to bring Vietnamese-inspired beauty to Minnesota.", years: 15, specialties: ["Color", "Balayage", "Bridal"] },
-      { name: "Mai Tran", roleEn: "Senior Stylist", roleVi: "Thợ cắt cao cấp", bioEn: "Expert in precision cuts and keratin treatments. Known for transformative hair makeovers.", years: 10, specialties: ["Precision Cuts", "Keratin", "Extensions"] },
-      { name: "Trang Le", roleEn: "Makeup Artist", roleVi: "Chuyên gia trang điểm", bioEn: "Bridal and editorial makeup specialist. Certified by MAC and trained in Korean beauty techniques.", years: 8, specialties: ["Bridal", "Lashes", "Editorial"] },
-      { name: "Ha Pham", roleEn: "Junior Stylist", roleVi: "Thợ cắt trẻ", bioEn: "Passionate about modern styles and trending looks. Great with kids and first-time salon visitors.", years: 3, specialties: ["Blowouts", "Updos", "Kids Cuts"] },
+      { name: "Vannessa Luong", roleEn: "Owner & Lead Stylist", roleVi: "Chủ salon & Thợ chính", bioEn: "15+ years of experience specializing in color and balayage. Linh founded Xinh & Shine Hair Lab to bring Vietnamese-inspired beauty to Minnesota.", years: 15, specialties: ["Color", "Balayage", "Bridal"] },
+      { name: "Thy Truong", roleEn: "Senior Stylist", roleVi: "Thợ cắt cao cấp", bioEn: "Expert in precision cuts and keratin treatments. Known for transformative hair makeovers.", years: 10, specialties: ["Precision Cuts", "Keratin", "Extensions"] },
     ];
 
     for (let i = 0; i < teamMembers.length; i++) {

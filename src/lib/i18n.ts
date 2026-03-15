@@ -64,10 +64,10 @@ export const i18n = {
     notes: "Notes (optional)",
 
     // About
-    aboutTitle: "About Xinh & Shine",
+    aboutTitle: "About Xinh & Shine Hair Lab",
     aboutSubtitle: "Our story, our passion, our team.",
     aboutStory:
-      "Founded with a passion for beauty and self-expression, Xinh & Shine is where trendy hair and flawless makeup come together. We believe everyone deserves to feel confident and beautiful.",
+      "Founded with a passion for beauty and self-expression, Xinh & Shine Hair Lab is where trendy hair and flawless makeup come together. We believe everyone deserves to feel confident and beautiful.",
     ourTeam: "Meet the team",
     experience: "years experience",
 
@@ -137,7 +137,7 @@ export const i18n = {
 
     // Services
     servicesTitle: "Dịch vụ chính",
-    servicesSubtitle: "Xinh & Shine tập trung vào 2 mảng: tóc đẹp và trang điểm đẹp.",
+    servicesSubtitle: "Xinh & Shine Hair Lab tập trung vào 2 mảng: tóc đẹp và trang điểm đẹp.",
     hairTitle: "Salon tóc",
     hairItem1: "Cắt tóc & tạo kiểu",
     hairItem2: "Nhuộm màu & highlight xu hướng",
@@ -179,10 +179,10 @@ export const i18n = {
     notes: "Ghi chú (tùy chọn)",
 
     // About
-    aboutTitle: "Về Xinh & Shine",
+    aboutTitle: "Về Xinh & Shine Hair Lab",
     aboutSubtitle: "Câu chuyện, đam mê, và đội ngũ của chúng tôi.",
     aboutStory:
-      "Được thành lập với niềm đam mê làm đẹp và thể hiện bản thân, Xinh & Shine là nơi hội tụ của tóc thời thượng và makeup hoàn hảo. Chúng tôi tin rằng mọi người đều xứng đáng được tự tin và tỏa sáng.",
+      "Được thành lập với niềm đam mê làm đẹp và thể hiện bản thân, Xinh & Shine Hair Lab là nơi hội tụ của tóc thời thượng và makeup hoàn hảo. Chúng tôi tin rằng mọi người đều xứng đáng được tự tin và tỏa sáng.",
     ourTeam: "Đội ngũ của chúng tôi",
     experience: "năm kinh nghiệm",
 

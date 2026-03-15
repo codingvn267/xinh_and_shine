@@ -1,23 +1,17 @@
 "use client";
 import { useState } from "react";
+import { useQuery } from "convex/react";
+import { api } from "@/../convex/_generated/api";
 import { useLang } from "@/components/LangProvider";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 type Filter = "all" | "hair" | "makeup";
 
-const galleryItems = Array.from({ length: 12 }, (_, i) => ({
-  id: i + 1,
-  category: i % 2 === 0 ? "hair" : "makeup" as "hair" | "makeup",
-}));
-
 export default function GalleryPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [filter, setFilter] = useState<Filter>("all");
-
-  const filtered = filter === "all"
-    ? galleryItems
-    : galleryItems.filter((item) => item.category === filter);
+  const items = useQuery(api.gallery.list, filter === "all" ? {} : { category: filter });
 
   return (
     <>
@@ -41,13 +35,39 @@ export default function GalleryPage() {
             </div>
 
             <div className="gallery-grid-full">
-              {filtered.map((item) => (
-                <div key={item.id} className="gallery-item card-photo">
-                  <div className="photo-placeholder">
-                    {item.category === "hair" ? "Hair" : "Makeup"} #{item.id}
-                  </div>
+              {items?.map((item) => (
+                <div key={item._id} className="gallery-item card-photo" style={{ position: "relative", overflow: "hidden" }}>
+                  {item.beforeImageUrl ? (
+                    /* Before / After side-by-side */
+                    <div style={{ display: "flex", width: "100%", height: "100%" }}>
+                      <div style={{ flex: 1, position: "relative" }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={item.beforeImageUrl} alt="Before" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        <span style={{ position: "absolute", top: 6, left: 6, background: "rgba(0,0,0,0.6)", color: "#fff", fontSize: "0.7rem", padding: "2px 6px", borderRadius: 4 }}>Before</span>
+                      </div>
+                      <div style={{ flex: 1, position: "relative" }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={item.afterImageUrl} alt="After" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        <span style={{ position: "absolute", top: 6, right: 6, background: "rgba(0,0,0,0.6)", color: "#fff", fontSize: "0.7rem", padding: "2px 6px", borderRadius: 4 }}>After</span>
+                      </div>
+                    </div>
+                  ) : (
+                    /* After only */
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.afterImageUrl} alt={(lang === "vi" ? item.titleVi : item.titleEn) ?? "Gallery"} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  )}
+                  {(item.titleEn || item.titleVi) && (
+                    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "0.5rem", background: "linear-gradient(transparent, rgba(0,0,0,0.6))", color: "#fff", fontSize: "0.85rem" }}>
+                      {lang === "vi" ? (item.titleVi ?? item.titleEn) : (item.titleEn ?? item.titleVi)}
+                    </div>
+                  )}
                 </div>
               ))}
+              {items?.length === 0 && (
+                <p style={{ gridColumn: "1 / -1", textAlign: "center", color: "var(--muted)" }}>
+                  {lang === "vi" ? "Chưa có ảnh nào." : "No photos yet. Check back soon!"}
+                </p>
+              )}
             </div>
 
             {/* Instagram feed placeholder */}

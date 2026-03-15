@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { useQuery } from "convex/react";
+import { api } from "@/../convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -13,6 +15,8 @@ const adminLinks = [
 ];
 
 export default function AdminDashboard() {
+  const stats = useQuery(api.bookings.dashboardStats, {});
+
   return (
     <>
       <Navbar />
@@ -20,23 +24,23 @@ export default function AdminDashboard() {
         <section className="section">
           <div className="container">
             <h1>Admin Dashboard</h1>
-            <p className="section-sub">Manage your Xinh &amp; Shine salon.</p>
+            <p className="section-sub">Manage your Xinh &amp; Shine Hair Lab salon.</p>
 
             <div className="admin-stats">
               <div className="stat-card">
-                <span className="stat-number">24</span>
+                <span className="stat-number">{stats?.todayCount ?? "—"}</span>
                 <span className="stat-label">Bookings today</span>
               </div>
               <div className="stat-card">
-                <span className="stat-number">156</span>
+                <span className="stat-number">{stats?.monthCount ?? "—"}</span>
                 <span className="stat-label">This month</span>
               </div>
               <div className="stat-card">
-                <span className="stat-number">89%</span>
+                <span className="stat-number">{stats ? `${stats.showRate}%` : "—"}</span>
                 <span className="stat-label">Show rate</span>
               </div>
               <div className="stat-card">
-                <span className="stat-number">45.2M₫</span>
+                <span className="stat-number">{stats ? `$${(stats.monthRevenue / 100).toLocaleString()}` : "—"}</span>
                 <span className="stat-label">Revenue (month)</span>
               </div>
             </div>

@@ -21,7 +21,7 @@ export default function Navbar() {
   return (
     <header className="topbar">
       <div className="container topbar-inner">
-        <Link href="/" className="brand">Xinh &amp; Shine</Link>
+        <Link href="/" className="brand">Xinh &amp; Shine Hair Lab</Link>
 
         <nav className={`nav-links ${menuOpen ? "open" : ""}`}>
           {links.map((link) => (

@@ -1,17 +1,15 @@
 "use client";
 import Link from "next/link";
+import { useQuery } from "convex/react";
+import { api } from "@/../convex/_generated/api";
 import { useLang } from "@/components/LangProvider";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-const testimonials = [
-  { name: "Linh N.", text: "Best hair salon experience I've ever had! The stylists are so talented.", rating: 5 },
-  { name: "Mai T.", text: "My bridal makeup was absolutely perfect. Thank you Xinh & Shine!", rating: 5 },
-  { name: "Sarah K.", text: "Amazing color work. My highlights look so natural and beautiful.", rating: 5 },
-];
-
 export default function Home() {
-  const { t } = useLang();
+  const { lang, t } = useLang();
+  const testimonials = useQuery(api.testimonials.list, { approvedOnly: true });
+  const galleryItems = useQuery(api.gallery.list, { featuredOnly: true });
 
   return (
     <>
@@ -76,7 +74,13 @@ export default function Home() {
             <h2>{t.galleryTitle}</h2>
             <p className="section-sub">{t.gallerySubtitle}</p>
             <div className="gallery-grid">
-              {[1, 2, 3, 4].map((n) => (
+              {(galleryItems ?? []).slice(0, 4).map((item) => (
+                <div key={item._id} className="card-photo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={item.afterImageUrl} alt={lang === "vi" ? (item.titleVi ?? "") : (item.titleEn ?? "")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                </div>
+              ))}
+              {(!galleryItems || galleryItems.length === 0) && [1,2,3,4].map((n) => (
                 <div key={n} className="card-photo">
                   <div className="photo-placeholder">Before/After {n}</div>
                 </div>
@@ -94,13 +98,14 @@ export default function Home() {
             <h2>{t.testimonialsTitle}</h2>
             <p className="section-sub">{t.testimonialsSubtitle}</p>
             <div className="testimonial-grid">
-              {testimonials.map((review) => (
-                <div key={review.name} className="testimonial-card">
+              {(testimonials ?? []).slice(0, 6).map((review) => (
+                <div key={review._id} className="testimonial-card">
                   <div className="stars">{"★".repeat(review.rating)}</div>
-                  <p className="testimonial-text">&ldquo;{review.text}&rdquo;</p>
-                  <p className="testimonial-author">— {review.name}</p>
+                  <p className="testimonial-text">&ldquo;{lang === "vi" && review.textVi ? review.textVi : review.textEn}&rdquo;</p>
+                  <p className="testimonial-author">— {review.customerName}</p>
                 </div>
               ))}
+              {testimonials?.length === 0 && <p>No reviews yet.</p>}
             </div>
           </div>
         </section>

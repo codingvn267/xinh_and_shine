@@ -1,8 +1,12 @@
 "use client";
+import { useQuery } from "convex/react";
+import { api } from "@/../convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export default function AdminCustomersPage() {
+  const users = useQuery(api.users.list, { role: "customer" });
+
   return (
     <>
       <Navbar />
@@ -16,20 +20,25 @@ export default function AdminCustomersPage() {
                 <thead>
                   <tr>
                     <th>Name</th>
+                    <th>Email</th>
                     <th>Phone</th>
-                    <th>Bookings</th>
-                    <th>Loyalty Points</th>
+                    <th>Total Visits</th>
                     <th>Last Visit</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td>Linh N.</td>
-                    <td>(763) xxx-xxxx</td>
-                    <td>12</td>
-                    <td>240</td>
-                    <td>2026-03-10</td>
-                  </tr>
+                  {users?.map((user) => (
+                    <tr key={user._id}>
+                      <td>{user.name}</td>
+                      <td>{user.email}</td>
+                      <td>{user.phone ?? "—"}</td>
+                      <td>{user.totalVisits}</td>
+                      <td>{user.lastVisitAt ? new Date(user.lastVisitAt).toLocaleDateString() : "—"}</td>
+                    </tr>
+                  ))}
+                  {users?.length === 0 && (
+                    <tr><td colSpan={5} style={{ textAlign: "center" }}>No customers yet.</td></tr>
+                  )}
                 </tbody>
               </table>
             </div>

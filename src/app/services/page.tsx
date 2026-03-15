@@ -1,43 +1,19 @@
 "use client";
 import Link from "next/link";
+import { useQuery } from "convex/react";
+import { api } from "@/../convex/_generated/api";
 import { useLang } from "@/components/LangProvider";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-const services = {
-  hair: [
-    { key: "haircut", price: "200,000₫", duration: 45 },
-    { key: "coloring", price: "500,000₫", duration: 120 },
-    { key: "highlights", price: "700,000₫", duration: 150 },
-    { key: "treatment", price: "350,000₫", duration: 60 },
-    { key: "blowout", price: "150,000₫", duration: 30 },
-    { key: "perm", price: "600,000₫", duration: 120 },
-  ],
-  makeup: [
-    { key: "daily", price: "300,000₫", duration: 45 },
-    { key: "party", price: "500,000₫", duration: 60 },
-    { key: "bridal", price: "1,500,000₫", duration: 120 },
-    { key: "prewedding", price: "1,200,000₫", duration: 90 },
-    { key: "editorial", price: "800,000₫", duration: 90 },
-  ],
-};
-
-const serviceNames: Record<string, { en: string; vi: string }> = {
-  haircut: { en: "Haircut & Styling", vi: "Cắt tóc & Tạo kiểu" },
-  coloring: { en: "Full Hair Coloring", vi: "Nhuộm tóc toàn đầu" },
-  highlights: { en: "Highlights & Balayage", vi: "Highlight & Balayage" },
-  treatment: { en: "Hair Treatment & Recovery", vi: "Phục hồi & Chăm sóc tóc" },
-  blowout: { en: "Blowout & Styling", vi: "Sấy & Tạo kiểu" },
-  perm: { en: "Perm & Texture", vi: "Uốn tóc & Tạo kết cấu" },
-  daily: { en: "Natural Daily Makeup", vi: "Makeup tự nhiên hằng ngày" },
-  party: { en: "Party & Event Makeup", vi: "Makeup tiệc & Sự kiện" },
-  bridal: { en: "Bridal Makeup (Full Day)", vi: "Makeup cô dâu (cả ngày)" },
-  prewedding: { en: "Pre-Wedding Shoot Makeup", vi: "Makeup chụp ảnh cưới" },
-  editorial: { en: "Editorial / Fashion Makeup", vi: "Makeup thời trang / Editorial" },
-};
+function formatPrice(cents: number): string {
+  return `$${(cents / 100).toFixed(0)}`;
+}
 
 export default function ServicesPage() {
   const { lang, t } = useLang();
+  const hairServices = useQuery(api.services.list, { category: "hair", activeOnly: true });
+  const makeupServices = useQuery(api.services.list, { category: "makeup", activeOnly: true });
 
   return (
     <>
@@ -50,16 +26,16 @@ export default function ServicesPage() {
 
             <h2 className="service-category-title">{t.hairTitle}</h2>
             <div className="pricing-grid">
-              {services.hair.map((svc) => (
-                <div key={svc.key} className="pricing-card">
+              {hairServices?.map((svc) => (
+                <div key={svc._id} className="pricing-card">
                   <div className="pricing-card-top">
-                    <h3>{serviceNames[svc.key][lang]}</h3>
+                    <h3>{lang === "vi" ? svc.nameVi : svc.nameEn}</h3>
                     <p className="pricing-meta">
-                      {t.duration}: {svc.duration} {t.minutes}
+                      {t.duration}: {svc.durationMinutes} {t.minutes}
                     </p>
                   </div>
                   <div className="pricing-card-bottom">
-                    <span className="price">{t.from} {svc.price}</span>
+                    <span className="price">{t.from} {formatPrice(svc.price)}</span>
                     <Link href="/booking" className="btn btn-primary btn-sm">
                       {t.bookNow}
                     </Link>
@@ -70,16 +46,16 @@ export default function ServicesPage() {
 
             <h2 className="service-category-title">{t.makeupTitle}</h2>
             <div className="pricing-grid">
-              {services.makeup.map((svc) => (
-                <div key={svc.key} className="pricing-card">
+              {makeupServices?.map((svc) => (
+                <div key={svc._id} className="pricing-card">
                   <div className="pricing-card-top">
-                    <h3>{serviceNames[svc.key][lang]}</h3>
+                    <h3>{lang === "vi" ? svc.nameVi : svc.nameEn}</h3>
                     <p className="pricing-meta">
-                      {t.duration}: {svc.duration} {t.minutes}
+                      {t.duration}: {svc.durationMinutes} {t.minutes}
                     </p>
                   </div>
                   <div className="pricing-card-bottom">
-                    <span className="price">{t.from} {svc.price}</span>
+                    <span className="price">{t.from} {formatPrice(svc.price)}</span>
                     <Link href="/booking" className="btn btn-primary btn-sm">
                       {t.bookNow}
                     </Link>

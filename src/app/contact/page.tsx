@@ -1,5 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import { useMutation } from "convex/react";
+import { api } from "@/../convex/_generated/api";
 import { useLang } from "@/components/LangProvider";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -7,10 +9,27 @@ import Footer from "@/components/Footer";
 export default function ContactPage() {
   const { t } = useLang();
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const sendMessage = useMutation(api.contactMessages.send);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSubmitted(true);
+    setSending(true);
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    try {
+      await sendMessage({
+        name: data.get("name") as string,
+        email: data.get("email") as string,
+        phone: (data.get("phone") as string) || undefined,
+        message: data.get("message") as string,
+      });
+      setSubmitted(true);
+    } catch {
+      alert("Failed to send message. Please try again.");
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -54,22 +73,22 @@ export default function ContactPage() {
                   <form onSubmit={handleSubmit} className="contact-form">
                     <label>
                       {t.name}
-                      <input type="text" className="input" required />
+                      <input type="text" name="name" className="input" required />
                     </label>
                     <label>
                       {t.email}
-                      <input type="email" className="input" required />
+                      <input type="email" name="email" className="input" required />
                     </label>
                     <label>
                       {t.phone}
-                      <input type="tel" className="input" />
+                      <input type="tel" name="phone" className="input" />
                     </label>
                     <label>
                       {t.yourMessage}
-                      <textarea className="input textarea" rows={5} required />
+                      <textarea name="message" className="input textarea" rows={5} required />
                     </label>
-                    <button type="submit" className="btn btn-primary">
-                      {t.sendMessage}
+                    <button type="submit" className="btn btn-primary" disabled={sending}>
+                      {sending ? "Sending..." : t.sendMessage}
                     </button>
                   </form>
                 )}

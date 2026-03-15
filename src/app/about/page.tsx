@@ -1,17 +1,13 @@
 "use client";
+import { useQuery } from "convex/react";
+import { api } from "@/../convex/_generated/api";
 import { useLang } from "@/components/LangProvider";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-const team = [
-  { name: "Vannessa", role: { en: "Lead Hair Stylist", vi: "Stylist tóc chính" }, years: 8 },
-  { name: "Thi", role: { en: "Makeup Artist", vi: "Chuyên viên trang điểm" }, years: 6 },
-  { name: "Trang", role: { en: "Colorist", vi: "Chuyên gia nhuộm" }, years: 5 },
-  { name: "Hà", role: { en: "Hair Stylist", vi: "Stylist tóc" }, years: 4 },
-];
-
 export default function AboutPage() {
   const { lang, t } = useLang();
+  const team = useQuery(api.team.list, { activeOnly: true });
 
   return (
     <>
@@ -37,14 +33,19 @@ export default function AboutPage() {
           <div className="container">
             <h2>{t.ourTeam}</h2>
             <div className="team-grid">
-              {team.map((member) => (
-                <div key={member.name} className="team-card">
+              {team?.map((member) => (
+                <div key={member._id} className="team-card">
                   <div className="card-photo team-photo">
-                    <div className="photo-placeholder">{member.name}</div>
+                    {member.photoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={member.photoUrl} alt={member.name} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit" }} />
+                    ) : (
+                      <div className="photo-placeholder">{member.name}</div>
+                    )}
                   </div>
                   <h3>{member.name}</h3>
-                  <p className="team-role">{member.role[lang]}</p>
-                  <p className="team-exp">{member.years} {t.experience}</p>
+                  <p className="team-role">{lang === "vi" ? member.roleVi : member.roleEn}</p>
+                  <p className="team-exp">{member.yearsExperience} {t.experience}</p>
                 </div>
               ))}
             </div>

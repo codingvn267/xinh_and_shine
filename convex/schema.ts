@@ -54,12 +54,15 @@ export default defineSchema({
     customerName: v.string(),
     customerPhone: v.string(),
     customerEmail: v.optional(v.string()),
-    serviceId: v.id("services"),
+    serviceId: v.optional(v.id("services")),
+    serviceName: v.optional(v.string()), // used for checkout-created bookings
     stylistId: v.optional(v.id("team")),
+    stylistName: v.optional(v.string()),
     date: v.string(), // ISO date: "2026-03-13"
     time: v.string(), // "10:00"
     notes: v.optional(v.string()),
     status: v.union(
+      v.literal("pending_payment"),
       v.literal("pending"),
       v.literal("confirmed"),
       v.literal("completed"),
@@ -68,6 +71,10 @@ export default defineSchema({
     ),
     reminderSent: v.boolean(),
     createdAt: v.number(),
+    // --- Payment ---
+    stripeSessionId: v.optional(v.string()),
+    paymentStatus: v.optional(v.union(v.literal("pending"), v.literal("paid"), v.literal("refunded"))),
+    pricePaid: v.optional(v.number()), // USD cents
   })
     .index("by_date", ["date", "status"])
     .index("by_customer", ["customerId", "createdAt"])
