@@ -4,7 +4,7 @@ import { i18n, type Lang } from "@/lib/i18n";
 
 type LangContextType = {
   lang: Lang;
-  t: (typeof i18n)["en"];
+  t: (typeof i18n)[Lang];
   toggle: () => void;
   setLang: (lang: Lang) => void;
 };

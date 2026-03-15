@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
@@ -14,6 +14,14 @@ interface BookingSummary {
 }
 
 export default function BookingSuccessPage() {
+  return (
+    <Suspense fallback={<p>Loading...</p>}>
+      <BookingSuccessContent />
+    </Suspense>
+  );
+}
+
+function BookingSuccessContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
   const [summary, setSummary] = useState<BookingSummary | null>(null);
