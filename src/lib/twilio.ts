@@ -1,12 +1,11 @@
-import { SNSClient, PublishCommand } from "@aws-sdk/client-sns";
+import twilio from "twilio";
 
-const sns = new SNSClient({
-  region: process.env.AWS_REGION!,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-  },
-});
+function getClient() {
+  return twilio(
+    process.env.TWILIO_ACCOUNT_SID!,
+    process.env.TWILIO_AUTH_TOKEN!
+  );
+}
 
 interface SendSmsOpts {
   phoneNumber: string; // E.164 format: +1XXXXXXXXXX
@@ -14,26 +13,15 @@ interface SendSmsOpts {
 }
 
 /**
- * Send an SMS via AWS SNS.
+ * Send an SMS via Twilio.
  * Phone number must be in E.164 format (e.g. +16125551234).
  */
 export async function sendSms(opts: SendSmsOpts) {
-  const command = new PublishCommand({
-    PhoneNumber: opts.phoneNumber,
-    Message: opts.message,
-    MessageAttributes: {
-      "AWS.SNS.SMS.SenderID": {
-        DataType: "String",
-        StringValue: "XinhShine",
-      },
-      "AWS.SNS.SMS.SMSType": {
-        DataType: "String",
-        StringValue: "Transactional",
-      },
-    },
+  return getClient().messages.create({
+    from: process.env.TWILIO_PHONE_NUMBER!,
+    to: opts.phoneNumber,
+    body: opts.message,
   });
-
-  return sns.send(command);
 }
 
 /**

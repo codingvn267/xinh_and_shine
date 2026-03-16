@@ -4,7 +4,7 @@ import {
   sendSms,
   bookingConfirmationSms,
   bookingReminderSms,
-} from "@/lib/aws/sns";
+} from "@/lib/twilio";
 
 type SmsType = "booking-confirmation" | "booking-reminder";
 
