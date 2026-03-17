@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { requireStaffOrAdmin } from "./auth";
 
 export const getByCustomer = query({
   args: { customerId: v.string() },
@@ -22,6 +23,7 @@ export const add = mutation({
     bookingId: v.optional(v.id("bookings")),
   },
   handler: async (ctx, args) => {
+    await requireStaffOrAdmin(ctx);
     return await ctx.db.insert("loyaltyPoints", {
       ...args,
       createdAt: Date.now(),

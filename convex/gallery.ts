@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { requireAdmin } from "./auth";
 
 export const list = query({
   args: { category: v.optional(v.string()), featuredOnly: v.optional(v.boolean()) },
@@ -32,6 +33,7 @@ export const add = mutation({
     isFeatured: v.boolean(),
   },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     return await ctx.db.insert("gallery", {
       ...args,
       createdAt: Date.now(),
@@ -42,6 +44,7 @@ export const add = mutation({
 export const remove = mutation({
   args: { id: v.id("gallery") },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     await ctx.db.delete(args.id);
   },
 });

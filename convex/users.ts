@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { requireAdmin } from "./auth";
 
 export const getByClerkId = query({
   args: { clerkId: v.string() },
@@ -71,6 +72,7 @@ export const updateRole = mutation({
     role: v.union(v.literal("customer"), v.literal("staff"), v.literal("admin")),
   },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     await ctx.db.patch(args.id, { role: args.role });
   },
 });
@@ -78,6 +80,7 @@ export const updateRole = mutation({
 export const updateNotes = mutation({
   args: { id: v.id("users"), notes: v.string() },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     await ctx.db.patch(args.id, { notes: args.notes });
   },
 });

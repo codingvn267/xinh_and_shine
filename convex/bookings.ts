@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { requireStaffOrAdmin } from "./auth";
 
 export const dashboardStats = query({
   args: {},
@@ -94,6 +95,7 @@ export const updateStatus = mutation({
     ),
   },
   handler: async (ctx, args) => {
+    await requireStaffOrAdmin(ctx);
     await ctx.db.patch(args.id, { status: args.status });
   },
 });

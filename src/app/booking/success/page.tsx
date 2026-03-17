@@ -25,17 +25,13 @@ function BookingSuccessContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
   const [summary, setSummary] = useState<BookingSummary | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(!!sessionId);
+  const [error, setError] = useState(sessionId ? "" : "No session found.");
 
   useEffect(() => {
-    if (!sessionId) {
-      setError("No session found.");
-      setLoading(false);
-      return;
-    }
+    if (!sessionId) return;
 
-    fetch(`/api/stripe/session?session_id=${sessionId}`)
+    fetch(`/api/stripe/session?session_id=${encodeURIComponent(sessionId)}`)
       .then((r) => r.json())
       .then((data) => {
         if (data.error) {

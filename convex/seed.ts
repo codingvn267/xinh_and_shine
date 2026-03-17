@@ -1,8 +1,10 @@
 import { mutation } from "./_generated/server";
+import { requireAdmin } from "./auth";
 
 export const seed = mutation({
   args: {},
   handler: async (ctx) => {
+    await requireAdmin(ctx);
     // Check if already seeded
     const existing = await ctx.db.query("services").first();
     if (existing) return "Already seeded";

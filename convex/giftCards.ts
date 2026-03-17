@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { requireStaffOrAdmin } from "./auth";
 
 export const getByCode = query({
   args: { code: v.string() },
@@ -49,9 +50,11 @@ export const create = mutation({
 
 function generateCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
   let code = "XS-";
   for (let i = 0; i < 8; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
+    code += chars[bytes[i] % chars.length];
   }
   return code;
 }
@@ -59,6 +62,7 @@ function generateCode(): string {
 export const redeem = mutation({
   args: { code: v.string(), amount: v.number() },
   handler: async (ctx, args) => {
+    await requireStaffOrAdmin(ctx);
     const cards = await ctx.db
       .query("giftCards")
       .withIndex("by_code", (q) => q.eq("code", args.code))

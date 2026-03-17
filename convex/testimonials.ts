@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { requireAdmin } from "./auth";
 
 export const list = query({
   args: { approvedOnly: v.optional(v.boolean()) },
@@ -39,6 +40,7 @@ export const create = mutation({
 export const approve = mutation({
   args: { id: v.id("testimonials"), isApproved: v.boolean() },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     await ctx.db.patch(args.id, { isApproved: args.isApproved });
   },
 });

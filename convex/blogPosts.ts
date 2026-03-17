@@ -2,6 +2,7 @@ import { query, mutation, action, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
+import { requireAdmin } from "./auth";
 
 export const list = query({
   args: { publishedOnly: v.optional(v.boolean()) },
@@ -44,6 +45,7 @@ const blogArgs = {
 export const create = mutation({
   args: blogArgs,
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     return await ctx.db.insert("blogPosts", {
       ...args,
       publishedAt: args.isPublished ? Date.now() : undefined,
@@ -103,6 +105,7 @@ export const update = mutation({
     isPublished: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     const { id, ...fields } = args;
     const updates: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(fields)) {
@@ -116,6 +119,7 @@ export const update = mutation({
 export const remove = mutation({
   args: { id: v.id("blogPosts") },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     await ctx.db.delete(args.id);
   },
 });
@@ -124,6 +128,7 @@ export const remove = mutation({
 export const clearBlogs = mutation({
   args: {},
   handler: async (ctx) => {
+    await requireAdmin(ctx);
     const all = await ctx.db.query("blogPosts").collect();
     for (const p of all) await ctx.db.delete(p._id);
     return `Deleted ${all.length} blog posts`;
@@ -133,6 +138,7 @@ export const clearBlogs = mutation({
 export const seedBlogs = mutation({
   args: {},
   handler: async (ctx) => {
+    await requireAdmin(ctx);
     const posts = [
       {
         slug: "2026-hair-color-trends-balayage-copper",
