@@ -12,18 +12,24 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://xinhandshine.com"),
   title: {
     default: "Xinh & Shine Hair Lab | Hair & Makeup",
     template: "%s | Xinh & Shine Hair Lab",
   },
   description: "Xinh & Shine Hair Lab - Bright trendy hair salon and makeup services in New Hope, Minnesota.",
-  keywords: ["hair salon", "makeup", "beauty", "New Hope", "Minnesota", "bridal makeup", "hair coloring"],
+  keywords: ["hair salon", "makeup", "beauty", "New Hope", "Minnesota", "bridal makeup", "hair coloring", "Vietnamese hair salon"],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: "Xinh & Shine Hair Lab | Hair & Makeup",
-    description: "Premium hair salon & makeup studio.",
+    description: "Premium hair salon & makeup studio in New Hope, Minnesota.",
     type: "website",
     locale: "en_US",
     alternateLocale: "vi_VN",
+    url: "https://xinhandshine.com",
+    siteName: "Xinh & Shine Hair Lab",
   },
 };
 
