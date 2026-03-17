@@ -1,0 +1,96 @@
+import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
+
+const TELEGRAM_API = "https://api.telegram.org";
+
+function escape(text: string): string {
+  return text.replace(/[_*[\]()~`>#+=|{}.!-]/g, "\\$&");
+}
+
+async function sendTelegram(message: string) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) return;
+
+  await fetch(`${TELEGRAM_API}/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: message,
+      parse_mode: "MarkdownV2",
+      disable_web_page_preview: true,
+    }),
+  });
+}
+
+function validateSignature(rawBody: string, signature: string, secret: string): boolean {
+  const expected = "sha256=" + crypto
+    .createHmac("sha256", secret)
+    .update(rawBody, "utf8")
+    .digest("hex");
+  try {
+    return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+  } catch {
+    return false;
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const rawBody = await req.text();
+  const secret = process.env.SENTRY_INCOMING_WEBHOOK_SECRET;
+
+  // Validate signature if secret is configured
+  if (secret) {
+    const signature = req.headers.get("sentry-hook-signature") ?? "";
+    if (!validateSignature(rawBody, signature, secret)) {
+      return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+    }
+  }
+
+  let payload: Record<string, unknown>;
+  try {
+    payload = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  // Only handle issue alerts (new errors)
+  const action = payload.action as string | undefined;
+  if (action !== "created" && action !== "triggered") {
+    return NextResponse.json({ ok: true, skipped: true });
+  }
+
+  const data = (payload.data ?? {}) as Record<string, unknown>;
+  const issue = (data.issue ?? {}) as Record<string, unknown>;
+  const event = (data.event ?? issue) as Record<string, unknown>;
+
+  const title = (issue.title ?? event.title ?? "Unknown error") as string;
+  const level = ((issue.level ?? event.level ?? "error") as string).toUpperCase();
+  const issueUrl = (issue.web_url ?? issue.url ?? "") as string;
+  const issueId = (issue.id ?? issue.short_id ?? "") as string;
+
+  // Extract file + line from stack trace
+  const exception = event.exception as Record<string, unknown> | undefined;
+  const frames = (exception?.values as Array<Record<string, unknown>>)?.[0]
+    ?.stacktrace as Record<string, unknown> | undefined;
+  const topFrame = (frames?.frames as Array<Record<string, unknown>>)?.at(-1);
+  const file = topFrame ? `${topFrame.filename ?? ""}:${topFrame.lineno ?? ""}` : "";
+
+  const levelEmoji = level === "FATAL" || level === "ERROR" ? "🚨" : level === "WARNING" ? "⚠️" : "ℹ️";
+
+  const lines = [
+    `${levelEmoji} *Sentry Alert — xinhandshine\\.com*`,
+    ``,
+    `*Error:* ${escape(title)}`,
+    `*Level:* ${escape(level)}`,
+    file ? `*Location:* \`${escape(file)}\`` : null,
+    issueUrl ? `*Issue:* [View in Sentry](${escape(issueUrl)})` : null,
+    ``,
+    `Reply with *"investigate ${escape(String(issueId))}"* to have the engineering agent analyze and propose a fix\\.`,
+  ].filter(Boolean).join("\n");
+
+  await sendTelegram(lines);
+
+  return NextResponse.json({ ok: true });
+}
