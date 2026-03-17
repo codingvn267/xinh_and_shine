@@ -8,7 +8,7 @@ const ses = new SESv2Client({
   },
 });
 
-const FROM_EMAIL = process.env.AWS_SES_FROM_EMAIL!; // e.g. "Xinh & Shine Hair Lab <bookings@xinhandshine.com>"
+const FROM_EMAIL = process.env.AWS_SES_FROM_EMAIL!; // e.g. "Xinh & Shine Hair Lab <hello@xinhandshine.com>"
 
 interface SendEmailOpts {
   to: string | string[];
