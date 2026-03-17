@@ -58,6 +58,12 @@ export default function BookingPage() {
                 <div className="booking-step-content">
                   <h2>{t.selectService}</h2>
                   <div className="option-grid">
+                    {services === undefined && (
+                      <p style={{ color: "#888" }}>Loading services…</p>
+                    )}
+                    {services !== undefined && services.length === 0 && (
+                      <p style={{ color: "#888" }}>No services available.</p>
+                    )}
                     {services?.map((svc) => {
                       const name = lang === "vi" ? svc.nameVi : svc.nameEn;
                       return (
