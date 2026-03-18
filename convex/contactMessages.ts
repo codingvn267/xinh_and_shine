@@ -5,6 +5,7 @@ import { requireAdmin } from "./auth";
 export const list = query({
   args: { unreadOnly: v.optional(v.boolean()) },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     if (args.unreadOnly) {
       return await ctx.db
         .query("contactMessages")

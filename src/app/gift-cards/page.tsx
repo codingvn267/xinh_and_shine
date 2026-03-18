@@ -1,7 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
-import { useMutation } from "convex/react";
-import { api } from "@/../convex/_generated/api";
+import { useEffect, useState, type FormEvent } from "react";
 import { useLang } from "@/components/LangProvider";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -10,10 +8,14 @@ const amounts = [25_00, 50_00, 100_00, 200_00]; // USD cents
 
 export default function GiftCardsPage() {
   const { t } = useLang();
-  const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
-  const createGiftCard = useMutation(api.giftCards.create);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setSubmitted(params.get("success") === "1");
+  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -22,17 +24,24 @@ export default function GiftCardsPage() {
     const form = e.currentTarget;
     const data = new FormData(form);
     try {
-      await createGiftCard({
-        amount: selectedAmount,
-        recipientName: data.get("recipientName") as string,
-        recipientEmail: data.get("recipientEmail") as string,
-        senderName: (data.get("senderName") as string) || undefined,
-        message: (data.get("message") as string) || undefined,
+      const res = await fetch("/api/stripe/gift-card-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: selectedAmount,
+          recipientName: data.get("recipientName") as string,
+          recipientEmail: data.get("recipientEmail") as string,
+          senderName: (data.get("senderName") as string) || undefined,
+          message: (data.get("message") as string) || undefined,
+        }),
       });
-      setSubmitted(true);
+      const payload = await res.json();
+      if (!res.ok || !payload.url) {
+        throw new Error(payload.error ?? "Failed to start checkout");
+      }
+      window.location.href = payload.url;
     } catch {
-      alert("Failed to create gift card. Please try again.");
-    } finally {
+      alert("Failed to start gift card checkout. Please try again.");
       setSending(false);
     }
   }

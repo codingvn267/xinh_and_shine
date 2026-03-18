@@ -1,10 +1,11 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { requireStaffOrAdmin } from "./auth";
+import { requireAuth, requireStaffOrAdmin } from "./auth";
 
 export const dashboardStats = query({
   args: {},
   handler: async (ctx) => {
+    await requireStaffOrAdmin(ctx);
     const all = await ctx.db.query("bookings").collect();
     const today = new Date().toISOString().slice(0, 10);
     const monthPrefix = today.slice(0, 7); // "2026-03"
@@ -36,12 +37,20 @@ export const list = query({
   },
   handler: async (ctx, args) => {
     if (args.customerId) {
+      const identity = await requireAuth(ctx);
+      const isSelf = identity.subject === args.customerId;
+      if (!isSelf) {
+        await requireStaffOrAdmin(ctx);
+      }
       return await ctx.db
         .query("bookings")
         .withIndex("by_customer", (q) => q.eq("customerId", args.customerId))
         .order("desc")
         .collect();
     }
+
+    await requireStaffOrAdmin(ctx);
+
     if (args.date) {
       const bookings = await ctx.db
         .query("bookings")
@@ -56,6 +65,7 @@ export const list = query({
 export const getById = query({
   args: { id: v.id("bookings") },
   handler: async (ctx, args) => {
+    await requireStaffOrAdmin(ctx);
     return await ctx.db.get(args.id);
   },
 });
@@ -73,6 +83,7 @@ export const create = mutation({
     notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    await requireStaffOrAdmin(ctx);
     return await ctx.db.insert("bookings", {
       ...args,
       status: "pending",
@@ -154,6 +165,7 @@ export const confirmPayment = mutation({
 export const getByStripeSession = query({
   args: { stripeSessionId: v.string() },
   handler: async (ctx, args) => {
+    await requireStaffOrAdmin(ctx);
     return await ctx.db
       .query("bookings")
       .filter((q) => q.eq(q.field("stripeSessionId"), args.stripeSessionId))

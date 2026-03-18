@@ -1,10 +1,14 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { requireAdmin } from "./auth";
+import { requireAdmin, requireAuth, requireStaffOrAdmin } from "./auth";
 
 export const getByClerkId = query({
   args: { clerkId: v.string() },
   handler: async (ctx, args) => {
+    const identity = await requireAuth(ctx);
+    if (identity.subject !== args.clerkId) {
+      await requireStaffOrAdmin(ctx);
+    }
     const users = await ctx.db
       .query("users")
       .withIndex("by_clerkId", (q) => q.eq("clerkId", args.clerkId))
@@ -16,6 +20,7 @@ export const getByClerkId = query({
 export const list = query({
   args: { role: v.optional(v.string()) },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     if (args.role) {
       return await ctx.db
         .query("users")

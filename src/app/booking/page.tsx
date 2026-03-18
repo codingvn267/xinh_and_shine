@@ -100,6 +100,10 @@ export default function BookingPage() {
                       </div>
                       {lang === "vi" ? "Bất kỳ ai" : "Any available"}
                     </button>
+                    {stylists === undefined && <p style={{ color: "#888" }}>Loading stylists…</p>}
+                    {stylists !== undefined && stylists.length === 0 && (
+                      <p style={{ color: "#888" }}>No stylists available right now.</p>
+                    )}
                     {stylists?.map((s) => (
                       <button
                         key={s._id}

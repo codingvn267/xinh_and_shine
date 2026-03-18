@@ -1,10 +1,15 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { requireStaffOrAdmin } from "./auth";
+import { requireAuth, requireStaffOrAdmin } from "./auth";
 
 export const getByCustomer = query({
   args: { customerId: v.string() },
   handler: async (ctx, args) => {
+    const identity = await requireAuth(ctx);
+    const isSelf = identity.subject === args.customerId;
+    if (!isSelf) {
+      await requireStaffOrAdmin(ctx);
+    }
     const entries = await ctx.db
       .query("loyaltyPoints")
       .withIndex("by_customer", (q) => q.eq("customerId", args.customerId))

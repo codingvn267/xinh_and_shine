@@ -5,6 +5,7 @@ import { requireStaffOrAdmin } from "./auth";
 export const getByCode = query({
   args: { code: v.string() },
   handler: async (ctx, args) => {
+    await requireStaffOrAdmin(ctx);
     const cards = await ctx.db
       .query("giftCards")
       .withIndex("by_code", (q) => q.eq("code", args.code))
@@ -16,6 +17,7 @@ export const getByCode = query({
 export const list = query({
   args: {},
   handler: async (ctx) => {
+    await requireStaffOrAdmin(ctx);
     return await ctx.db.query("giftCards").order("desc").take(100);
   },
 });
@@ -30,6 +32,47 @@ export const create = mutation({
     stripePaymentId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    await requireStaffOrAdmin(ctx);
+    const code = generateCode();
+    const oneYear = 365 * 24 * 60 * 60 * 1000;
+    return await ctx.db.insert("giftCards", {
+      code,
+      amount: args.amount,
+      balance: args.amount,
+      recipientName: args.recipientName,
+      recipientEmail: args.recipientEmail,
+      senderName: args.senderName,
+      message: args.message,
+      stripePaymentId: args.stripePaymentId,
+      isRedeemed: false,
+      createdAt: Date.now(),
+      expiresAt: Date.now() + oneYear,
+    });
+  },
+});
+
+export const createFromWebhook = mutation({
+  args: {
+    webhookToken: v.string(),
+    stripePaymentId: v.string(),
+    amount: v.number(),
+    recipientName: v.string(),
+    recipientEmail: v.string(),
+    senderName: v.optional(v.string()),
+    message: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const expected = process.env.INTERNAL_WEBHOOK_TOKEN;
+    if (!expected || args.webhookToken !== expected) {
+      throw new Error("Unauthorized webhook mutation");
+    }
+
+    const existing = await ctx.db
+      .query("giftCards")
+      .filter((q) => q.eq(q.field("stripePaymentId"), args.stripePaymentId))
+      .first();
+    if (existing) return existing._id;
+
     const code = generateCode();
     const oneYear = 365 * 24 * 60 * 60 * 1000;
     return await ctx.db.insert("giftCards", {

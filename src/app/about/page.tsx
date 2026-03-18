@@ -33,6 +33,10 @@ export default function AboutPage() {
           <div className="container">
             <h2>{t.ourTeam}</h2>
             <div className="team-grid">
+              {team === undefined && <p className="section-sub">Loading team...</p>}
+              {team !== undefined && team.length === 0 && (
+                <p className="section-sub">Team profiles will appear here soon.</p>
+              )}
               {team?.map((member) => (
                 <div key={member._id} className="team-card">
                   <div className="card-photo team-photo">

@@ -7,6 +7,8 @@
     "build": "npx convex codegen && next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "verify:content": "node scripts/verify-content.mjs",
     "seed:blogs": "npx convex run blogPosts:seedBlogs"
   },
   "dependencies": {

@@ -32,9 +32,22 @@ export async function POST(request: NextRequest) {
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as Stripe.Checkout.Session;
     if (session.payment_status === "paid") {
-      await convex.mutation(api.bookings.confirmPayment, {
-        stripeSessionId: session.id,
-      });
+      const flow = session.metadata?.flow;
+      if (flow === "gift_card") {
+        await convex.mutation(api.giftCards.createFromWebhook, {
+          webhookToken: process.env.INTERNAL_WEBHOOK_TOKEN || "",
+          stripePaymentId: session.id,
+          amount: Number(session.metadata?.amount || 0),
+          recipientName: session.metadata?.recipientName || "",
+          recipientEmail: session.metadata?.recipientEmail || "",
+          senderName: session.metadata?.senderName || undefined,
+          message: session.metadata?.message || undefined,
+        });
+      } else {
+        await convex.mutation(api.bookings.confirmPayment, {
+          stripeSessionId: session.id,
+        });
+      }
     }
   }
 

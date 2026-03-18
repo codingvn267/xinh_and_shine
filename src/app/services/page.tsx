@@ -26,6 +26,10 @@ export default function ServicesPage() {
 
             <h2 className="service-category-title">{t.hairTitle}</h2>
             <div className="pricing-grid">
+              {hairServices === undefined && <p className="section-sub">Loading services...</p>}
+              {hairServices !== undefined && hairServices.length === 0 && (
+                <p className="section-sub">No hair services available yet.</p>
+              )}
               {hairServices?.map((svc) => (
                 <div key={svc._id} className="pricing-card">
                   <div className="pricing-card-top">
@@ -46,6 +50,10 @@ export default function ServicesPage() {
 
             <h2 className="service-category-title">{t.makeupTitle}</h2>
             <div className="pricing-grid">
+              {makeupServices === undefined && <p className="section-sub">Loading services...</p>}
+              {makeupServices !== undefined && makeupServices.length === 0 && (
+                <p className="section-sub">No makeup services available yet.</p>
+              )}
               {makeupServices?.map((svc) => (
                 <div key={svc._id} className="pricing-card">
                   <div className="pricing-card-top">
