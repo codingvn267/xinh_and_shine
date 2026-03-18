@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useQuery } from "convex/react";
+import { useQuery, useConvexAuth } from "convex/react";
 import { api } from "@/../convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -15,7 +15,8 @@ const adminLinks = [
 ];
 
 export default function AdminDashboard() {
-  const stats = useQuery(api.bookings.dashboardStats, {});
+  const { isAuthenticated } = useConvexAuth();
+  const stats = useQuery(api.bookings.dashboardStats, isAuthenticated ? {} : "skip");
 
   return (
     <>

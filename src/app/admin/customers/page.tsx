@@ -1,11 +1,12 @@
 "use client";
-import { useQuery } from "convex/react";
+import { useQuery, useConvexAuth } from "convex/react";
 import { api } from "@/../convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export default function AdminCustomersPage() {
-  const users = useQuery(api.users.list, { role: "customer" });
+  const { isAuthenticated } = useConvexAuth();
+  const users = useQuery(api.users.list, isAuthenticated ? { role: "customer" } : "skip");
 
   return (
     <>

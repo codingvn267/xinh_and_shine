@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useConvexAuth } from "convex/react";
 import { api } from "@/../convex/_generated/api";
 import type { Id } from "@/../convex/_generated/dataModel";
 import Navbar from "@/components/Navbar";
@@ -9,7 +9,8 @@ import Footer from "@/components/Footer";
 const STATUS_OPTIONS = ["pending_payment", "pending", "confirmed", "completed", "cancelled", "no-show"] as const;
 
 export default function AdminBookingsPage() {
-  const bookings = useQuery(api.bookings.list, {});
+  const { isAuthenticated } = useConvexAuth();
+  const bookings = useQuery(api.bookings.list, isAuthenticated ? {} : "skip");
   const updateStatus = useMutation(api.bookings.updateStatus);
   const [filter, setFilter] = useState<string>("all");
 
