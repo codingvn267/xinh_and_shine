@@ -8,11 +8,18 @@ function escape(text: string): string {
 }
 
 async function sendTelegram(message: string) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return;
+  const token = process.env.SENTRY_TELEGRAM_BOT_TOKEN ?? process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.SENTRY_TELEGRAM_CHAT_ID ?? process.env.TELEGRAM_CHAT_ID;
 
-  await fetch(`${TELEGRAM_API}/bot${token}/sendMessage`, {
+  if (!token || !chatId) {
+    console.warn("[sentry-webhook] Telegram env missing", {
+      hasToken: Boolean(token),
+      hasChatId: Boolean(chatId),
+    });
+    return { ok: false as const, reason: "missing_telegram_env" };
+  }
+
+  const resp = await fetch(`${TELEGRAM_API}/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -22,13 +29,23 @@ async function sendTelegram(message: string) {
       disable_web_page_preview: true,
     }),
   });
+
+  const text = await resp.text();
+  if (!resp.ok) {
+    console.error("[sentry-webhook] Telegram send failed", {
+      status: resp.status,
+      body: text.slice(0, 500),
+    });
+    return { ok: false as const, reason: "telegram_api_error", status: resp.status };
+  }
+
+  return { ok: true as const };
 }
 
 function validateSignature(rawBody: string, signature: string, secret: string): boolean {
-  const expected = "sha256=" + crypto
-    .createHmac("sha256", secret)
-    .update(rawBody, "utf8")
-    .digest("hex");
+  const expected =
+    "sha256=" +
+    crypto.createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
   try {
     return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
   } catch {
@@ -44,6 +61,9 @@ export async function POST(req: NextRequest) {
   if (secret) {
     const signature = req.headers.get("sentry-hook-signature") ?? "";
     if (!validateSignature(rawBody, signature, secret)) {
+      console.warn("[sentry-webhook] Invalid signature", {
+        hasSignature: Boolean(signature),
+      });
       return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
     }
   }
@@ -52,13 +72,15 @@ export async function POST(req: NextRequest) {
   try {
     payload = JSON.parse(rawBody);
   } catch {
+    console.warn("[sentry-webhook] Invalid JSON payload");
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   // Only handle issue alerts (new errors)
   const action = payload.action as string | undefined;
   if (action !== "created" && action !== "triggered") {
-    return NextResponse.json({ ok: true, skipped: true });
+    console.log("[sentry-webhook] Skipped action", { action });
+    return NextResponse.json({ ok: true, skipped: true, reason: "action_not_forwarded", action });
   }
 
   const data = (payload.data ?? {}) as Record<string, unknown>;
@@ -77,20 +99,36 @@ export async function POST(req: NextRequest) {
   const topFrame = (frames?.frames as Array<Record<string, unknown>>)?.at(-1);
   const file = topFrame ? `${topFrame.filename ?? ""}:${topFrame.lineno ?? ""}` : "";
 
-  const levelEmoji = level === "FATAL" || level === "ERROR" ? "🚨" : level === "WARNING" ? "⚠️" : "ℹ️";
+  const levelEmoji =
+    level === "FATAL" || level === "ERROR"
+      ? "🚨"
+      : level === "WARNING"
+        ? "⚠️"
+        : "ℹ️";
 
   const lines = [
     `${levelEmoji} *Sentry Alert — xinhandshine\\.com*`,
-    ``,
+    "",
     `*Error:* ${escape(title)}`,
     `*Level:* ${escape(level)}`,
     file ? `*Location:* \`${escape(file)}\`` : null,
     issueUrl ? `*Issue:* [View in Sentry](${escape(issueUrl)})` : null,
-    ``,
+    "",
     `Reply with *"investigate ${escape(String(issueId))}"* to have the engineering agent analyze and propose a fix\\.`,
-  ].filter(Boolean).join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 
-  await sendTelegram(lines);
+  const tg = await sendTelegram(lines);
+  if (!tg.ok) {
+    return NextResponse.json({ ok: false, forwarded: false, reason: tg.reason }, { status: 500 });
+  }
 
-  return NextResponse.json({ ok: true });
+  console.log("[sentry-webhook] Forwarded to Telegram", {
+    action,
+    level,
+    issueId: issueId || undefined,
+  });
+
+  return NextResponse.json({ ok: true, forwarded: true });
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
+import { createRateLimiter } from "@/lib/rate-limit";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2026-02-25.clover",
@@ -7,7 +8,14 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 
 const ALLOWED_AMOUNTS = new Set([2500, 5000, 10000, 20000]);
 
+// 10 gift card checkouts per IP per 15 min
+const limiter = createRateLimiter({ limit: 10, windowMs: 15 * 60 * 1000 });
+
 export async function POST(request: NextRequest) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  if (!limiter.check(ip)) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  }
   const body = await request.json();
   const { amount, recipientName, recipientEmail, senderName, message } = body as {
     amount: number;
