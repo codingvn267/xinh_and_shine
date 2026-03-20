@@ -69,6 +69,15 @@ export default defineSchema({
       v.literal("cancelled"),
       v.literal("no-show")
     ),
+    // --- Cancellation ---
+    cancellationReason: v.optional(
+      v.union(
+        v.literal("cancelled_by_client"),
+        v.literal("cancelled_by_salon"),
+        v.literal("no_show")
+      )
+    ),
+    cancelledAt: v.optional(v.number()),
     reminderSent: v.boolean(),
     createdAt: v.number(),
     // --- Payment ---
@@ -79,6 +88,17 @@ export default defineSchema({
     .index("by_date", ["date", "status"])
     .index("by_customer", ["customerId", "createdAt"])
     .index("by_stylist", ["stylistId", "date"]),
+
+  // ===== Audit Log =====
+  auditLog: defineTable({
+    entity: v.string(), // e.g. "bookings"
+    entityId: v.string(), // document ID
+    action: v.string(), // e.g. "status_changed"
+    details: v.string(), // JSON string with before/after
+    actorId: v.optional(v.string()), // Clerk user ID
+    actorName: v.optional(v.string()),
+    createdAt: v.number(),
+  }).index("by_entity", ["entity", "entityId", "createdAt"]),
 
   // ===== Gallery =====
   gallery: defineTable({

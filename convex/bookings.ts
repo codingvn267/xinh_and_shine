@@ -1,6 +1,25 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { requireAuth, requireStaffOrAdmin } from "./auth";
+import { requireAuth, requireStaffOrAdmin, getCurrentUser } from "./auth";
+
+async function logAudit(
+  ctx: { db: { insert: Function } },
+  entity: string,
+  entityId: string,
+  action: string,
+  details: Record<string, unknown>,
+  actor?: { clerkId?: string; name?: string }
+) {
+  await ctx.db.insert("auditLog", {
+    entity,
+    entityId,
+    action,
+    details: JSON.stringify(details),
+    actorId: actor?.clerkId,
+    actorName: actor?.name,
+    createdAt: Date.now(),
+  });
+}
 
 export const dashboardStats = query({
   args: {},
@@ -104,10 +123,34 @@ export const updateStatus = mutation({
       v.literal("cancelled"),
       v.literal("no-show")
     ),
+    cancellationReason: v.optional(
+      v.union(
+        v.literal("cancelled_by_client"),
+        v.literal("cancelled_by_salon"),
+        v.literal("no_show")
+      )
+    ),
   },
   handler: async (ctx, args) => {
-    await requireStaffOrAdmin(ctx);
-    await ctx.db.patch(args.id, { status: args.status });
+    const user = await requireStaffOrAdmin(ctx);
+    const booking = await ctx.db.get(args.id);
+    if (!booking) throw new Error("Booking not found");
+    const prevStatus = booking.status;
+
+    const patch: Record<string, unknown> = { status: args.status };
+    if (args.status === "cancelled" || args.status === "no-show") {
+      patch.cancellationReason =
+        args.cancellationReason ??
+        (args.status === "no-show" ? "no_show" : "cancelled_by_salon");
+      patch.cancelledAt = Date.now();
+    }
+    await ctx.db.patch(args.id, patch);
+
+    await logAudit(ctx, "bookings", args.id, "status_changed", {
+      from: prevStatus,
+      to: args.status,
+      reason: patch.cancellationReason,
+    }, user);
   },
 });
 
@@ -170,5 +213,52 @@ export const getByStripeSession = query({
       .query("bookings")
       .filter((q) => q.eq(q.field("stripeSessionId"), args.stripeSessionId))
       .first();
+  },
+});
+
+// List bookings within a date range (for digest / CSV export)
+export const listByDateRange = query({
+  args: {
+    startDate: v.string(),
+    endDate: v.string(),
+    status: v.optional(v.string()),
+    stylistName: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    await requireStaffOrAdmin(ctx);
+    let bookings = await ctx.db.query("bookings").collect();
+    bookings = bookings.filter(
+      (b) => b.date >= args.startDate && b.date <= args.endDate
+    );
+    if (args.status) bookings = bookings.filter((b) => b.status === args.status);
+    if (args.stylistName)
+      bookings = bookings.filter((b) => b.stylistName === args.stylistName);
+    return bookings.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  },
+});
+
+// Get audit log for a booking
+export const getAuditLog = query({
+  args: { bookingId: v.string() },
+  handler: async (ctx, args) => {
+    await requireStaffOrAdmin(ctx);
+    return await ctx.db
+      .query("auditLog")
+      .withIndex("by_entity", (q) =>
+        q.eq("entity", "bookings").eq("entityId", args.bookingId)
+      )
+      .order("desc")
+      .take(50);
+  },
+});
+
+// Get bookings for a date (used by cron digest — auth at API route level via CRON_SECRET)
+export const listByDate = query({
+  args: { date: v.string() },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("bookings")
+      .withIndex("by_date", (q) => q.eq("date", args.date))
+      .collect();
   },
 });
