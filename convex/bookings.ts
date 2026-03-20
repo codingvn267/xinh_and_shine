@@ -1,9 +1,10 @@
 import { query, mutation } from "./_generated/server";
+import type { MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { requireAuth, requireStaffOrAdmin } from "./auth";
 
 async function logAudit(
-  ctx: { db: { insert: (...args: unknown[]) => Promise<unknown> } },
+  ctx: MutationCtx,
   entity: string,
   entityId: string,
   action: string,
