@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "@/../convex/_generated/api";
 import { sendEmail } from "@/lib/aws/ses";
+import { bookingReminderHtml } from "@/lib/aws/email-templates";
+import { sendSms, bookingReminderSms } from "@/lib/twilio";
 
 const TELEGRAM_API = "https://api.telegram.org";
 
@@ -57,7 +59,15 @@ export async function GET(request: NextRequest) {
   // Build email digest to shop
   await sendEmailDigest(tomorrow, byStylist, active.length);
 
-  return NextResponse.json({ message: "Digest sent", date: tomorrow, count: active.length });
+  // Send per-customer reminders (email + SMS)
+  const reminderResults = await sendCustomerReminders(active, tomorrow);
+
+  return NextResponse.json({
+    message: "Digest sent",
+    date: tomorrow,
+    count: active.length,
+    reminders: reminderResults,
+  });
 }
 
 async function sendTelegramDigest(
@@ -153,4 +163,76 @@ async function sendEmailDigest(
     subject: `📋 Tomorrow's Schedule: ${total} appointment${total === 1 ? "" : "s"} — ${date}`,
     html,
   }).catch((err) => console.error("[digest] Email failed:", err));
+}
+
+// --- Per-customer reminders ---
+
+interface BookingRecord {
+  _id: string;
+  customerName: string;
+  customerEmail?: string;
+  customerPhone: string;
+  serviceName?: string;
+  stylistName?: string;
+  date: string;
+  time: string;
+  reminderSent: boolean;
+}
+
+async function sendCustomerReminders(
+  bookings: BookingRecord[],
+  date: string
+): Promise<{ sent: number; skipped: number }> {
+  const toRemind = bookings.filter((b) => !b.reminderSent);
+  let sent = 0;
+
+  for (const b of toRemind) {
+    const promises: Promise<unknown>[] = [];
+
+    // Email reminder
+    if (b.customerEmail) {
+      const html = bookingReminderHtml({
+        customerName: b.customerName,
+        serviceName: b.serviceName || "Hair Service",
+        date: b.date,
+        time: b.time,
+        stylistName: b.stylistName,
+        lang: "en",
+      });
+      promises.push(
+        sendEmail({
+          to: b.customerEmail,
+          subject: "Appointment Reminder ⏰ — Xinh & Shine Hair Lab",
+          html,
+        }).catch((err) => console.error(`[reminder] Email failed for ${b._id}:`, err))
+      );
+    }
+
+    // SMS reminder (only if phone looks like E.164)
+    if (b.customerPhone && /^\+[1-9]\d{6,14}$/.test(b.customerPhone)) {
+      const msg = bookingReminderSms({
+        customerName: b.customerName,
+        serviceName: b.serviceName || "Hair Service",
+        date: b.date,
+        time: b.time,
+        lang: "en",
+      });
+      promises.push(
+        sendSms({ phoneNumber: b.customerPhone, message: msg }).catch((err) =>
+          console.error(`[reminder] SMS failed for ${b._id}:`, err)
+        )
+      );
+    }
+
+    if (promises.length > 0) {
+      await Promise.allSettled(promises);
+      // Mark reminder as sent in Convex
+      await convex
+        .mutation(api.bookings.markReminderSent, { id: b._id as any })
+        .catch((err) => console.error(`[reminder] markReminderSent failed for ${b._id}:`, err));
+      sent++;
+    }
+  }
+
+  return { sent, skipped: bookings.length - toRemind.length };
 }

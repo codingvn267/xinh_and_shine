@@ -262,3 +262,11 @@ export const listByDate = query({
       .collect();
   },
 });
+
+// Mark a booking's reminder as sent (called by cron — no user auth, protected by CRON_SECRET at API level)
+export const markReminderSent = mutation({
+  args: { id: v.id("bookings") },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.id, { reminderSent: true });
+  },
+});
