@@ -30,19 +30,6 @@ export default function AdminBookingsPage() {
   const [cancelTarget, setCancelTarget] = useState<{ id: Id<"bookings">; name: string; action: "cancelled" | "no-show" } | null>(null);
   const [cancelReason, setCancelReason] = useState<string>("cancelled_by_salon");
 
-  const queryArgs = useMemo(() => {
-    if (!isAuthenticated) return "skip" as const;
-    if (startDate && endDate) {
-      return {
-        startDate,
-        endDate,
-        status: statusFilter !== "all" ? statusFilter : undefined,
-        stylistName: stylistFilter !== "all" ? stylistFilter : undefined,
-      };
-    }
-    return {} as Record<string, never>;
-  }, [isAuthenticated, startDate, endDate, statusFilter, stylistFilter]);
-
   // Use date range query when both dates are set, otherwise use list
   const rangeBookings = useQuery(
     api.bookings.listByDateRange,
@@ -268,7 +255,7 @@ export default function AdminBookingsPage() {
                 {cancelTarget.action === "no-show" ? "⊘ Mark No-show" : "✗ Cancel Booking"}
               </h3>
               <p style={{ margin: "0 0 16px", color: "#666" }}>
-                {cancelTarget.name}'s booking
+                {cancelTarget.name}&apos;s booking
               </p>
               <label style={{ display: "block", marginBottom: "4px", fontSize: "0.85rem" }}>Reason</label>
               <select className="input" value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} style={{ width: "100%", marginBottom: "16px" }}>

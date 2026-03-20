@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "@/../convex/_generated/api";
+import type { Id } from "@/../convex/_generated/dataModel";
 import { sendEmail } from "@/lib/aws/ses";
 import { bookingReminderHtml } from "@/lib/aws/email-templates";
 import { sendSms, bookingReminderSms } from "@/lib/twilio";
@@ -60,7 +61,7 @@ export async function GET(request: NextRequest) {
   await sendEmailDigest(tomorrow, byStylist, active.length);
 
   // Send per-customer reminders (email + SMS)
-  const reminderResults = await sendCustomerReminders(active, tomorrow);
+  const reminderResults = await sendCustomerReminders(active);
 
   return NextResponse.json({
     message: "Digest sent",
@@ -180,8 +181,7 @@ interface BookingRecord {
 }
 
 async function sendCustomerReminders(
-  bookings: BookingRecord[],
-  date: string
+  bookings: BookingRecord[]
 ): Promise<{ sent: number; skipped: number }> {
   const toRemind = bookings.filter((b) => !b.reminderSent);
   let sent = 0;
@@ -228,7 +228,7 @@ async function sendCustomerReminders(
       await Promise.allSettled(promises);
       // Mark reminder as sent in Convex
       await convex
-        .mutation(api.bookings.markReminderSent, { id: b._id as any })
+        .mutation(api.bookings.markReminderSent, { id: b._id as Id<"bookings"> })
         .catch((err) => console.error(`[reminder] markReminderSent failed for ${b._id}:`, err));
       sent++;
     }
