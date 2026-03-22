@@ -57,15 +57,17 @@ export async function POST(req: NextRequest) {
   const rawBody = await req.text();
   const secret = process.env.SENTRY_INCOMING_WEBHOOK_SECRET;
 
-  // Validate signature if secret is configured
-  if (secret) {
-    const signature = req.headers.get("sentry-hook-signature") ?? "";
-    if (!validateSignature(rawBody, signature, secret)) {
-      console.warn("[sentry-webhook] Invalid signature", {
-        hasSignature: Boolean(signature),
-      });
-      return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
-    }
+  if (!secret) {
+    console.error("[sentry-webhook] SENTRY_INCOMING_WEBHOOK_SECRET is not configured");
+    return NextResponse.json({ error: "Webhook not configured" }, { status: 500 });
+  }
+
+  const signature = req.headers.get("sentry-hook-signature") ?? "";
+  if (!validateSignature(rawBody, signature, secret)) {
+    console.warn("[sentry-webhook] Invalid signature", {
+      hasSignature: Boolean(signature),
+    });
+    return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
   let payload: Record<string, unknown>;
