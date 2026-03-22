@@ -6,6 +6,18 @@
 
 ---
 
+## 2026-03-22 — `28242e4`
+
+**Sentry webhook now hard-requires `SENTRY_INCOMING_WEBHOOK_SECRET`**
+- Previously: if the secret was missing, unsigned webhooks were silently accepted.
+- Now: missing secret → 500; invalid signature → 401. No unsigned path exists.
+- If Sentry alerts stop arriving in Telegram, verify `SENTRY_INCOMING_WEBHOOK_SECRET` is set in Vercel AND matches Sentry's webhook config.
+
+**ops/ knowledge pack tracked in git**
+- PROJECT_MAP.md, SENTRY_RUNBOOK.md, KNOWN_ISSUES.md, CHANGELOG_AGENT.md, RELEASE_GATE.md, incidents/TEMPLATE.md now version-controlled.
+
+---
+
 ## 2026-03-22 — `e69281c`
 
 **Content-Security-Policy header added**
@@ -64,7 +76,7 @@
 
 **Daily digest cron added**
 - Endpoint: `GET /api/cron/daily-digest`
-- Schedule: `0 1 * * *` UTC (≈ 7 PM CT)
+- Schedule: `0 1 * * *` UTC (7 PM CST / 8 PM CDT)
 - Auth: `Authorization: Bearer <CRON_SECRET>` — must be set in Vercel env vars.
 - Convex query used: `bookings.listByDate` (no auth required — protected at API level).
 - If cron fires but nothing happens: check `CRON_SECRET` in Vercel matches `.env.local`.

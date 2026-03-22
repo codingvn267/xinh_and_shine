@@ -2,7 +2,7 @@
 
 > **KEEP THIS CURRENT.** Any deploy that changes architecture, env vars, or external services must update this file in the same commit.
 
-Last updated: 2026-03-22 | Head: `e69281c`
+Last reviewed: 2026-03-22 | After: `28242e4` (security: require SENTRY_INCOMING_WEBHOOK_SECRET)
 
 ---
 
