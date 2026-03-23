@@ -11,15 +11,22 @@ export const seed = mutation({
 
     // ===== Services (prices in USD cents) =====
     const hairServices = [
-      { nameEn: "Women's Haircut & Style", nameVi: "Cắt tóc nữ & Tạo kiểu", price: 4500, duration: 60, desc: "Precision cut with wash and blow-dry styling" },
-      { nameEn: "Men's Haircut", nameVi: "Cắt tóc nam", price: 2500, duration: 30, desc: "Classic or modern cut with hot towel finish" },
-      { nameEn: "Kids' Haircut", nameVi: "Cắt tóc trẻ em", price: 1800, duration: 30, desc: "Gentle cuts for children under 12" },
-      { nameEn: "Full Color", nameVi: "Nhuộm toàn bộ", price: 9500, duration: 120, desc: "Full head single-process color" },
-      { nameEn: "Highlights / Balayage", nameVi: "Nhuộm highlight / Balayage", price: 15000, duration: 180, desc: "Hand-painted or foil highlights for dimension" },
-      { nameEn: "Keratin Treatment", nameVi: "Phục hồi Keratin", price: 20000, duration: 150, desc: "Smoothing treatment for frizz-free hair up to 3 months" },
-      { nameEn: "Deep Conditioning", nameVi: "Dưỡng tóc chuyên sâu", price: 3500, duration: 30, desc: "Hydrating treatment for damaged or dry hair" },
-      { nameEn: "Blowout", nameVi: "Sấy tạo kiểu", price: 3500, duration: 45, desc: "Wash and blow-dry with volume or smooth finish" },
-      { nameEn: "Updo / Special Occasion", nameVi: "Bới tóc sự kiện", price: 7500, duration: 60, desc: "Elegant updo for weddings, prom, or events" },
+      // Cut & Finish
+      { nameEn: "Women's Cut", nameVi: "Cắt tóc nữ", price: 4000, duration: 60, desc: "Precision cut with wash and blow-dry styling" },
+      { nameEn: "Men's Cut", nameVi: "Cắt tóc nam", price: 3000, duration: 30, desc: "Classic or modern cut with hot towel finish" },
+      // Color Services
+      { nameEn: "Partial Highlights", nameVi: "Nhuộm highlight một phần", price: 18000, duration: 120, desc: "Foil highlights on top and crown for a sun-kissed look" },
+      { nameEn: "Full Highlights", nameVi: "Nhuộm highlight toàn bộ", price: 25000, duration: 180, desc: "Full head foil highlights for maximum dimension" },
+      { nameEn: "Balayage", nameVi: "Nhuộm Balayage", price: 25000, duration: 180, desc: "Hand-painted color for a natural, seamless gradient" },
+      { nameEn: "Solid Color (No Bleach)", nameVi: "Nhuộm một màu (không tẩy)", price: 12000, duration: 90, desc: "Full head single-process color, no bleach required" },
+      { nameEn: "Touch Up Root (Color)", nameVi: "Nhuộm chân tóc", price: 8000, duration: 60, desc: "Root touch-up to blend regrowth with existing color" },
+      { nameEn: "Color Correction", nameVi: "Sửa màu tóc", price: 5000, duration: 30, desc: "Add-on service to correct uneven or unwanted color" },
+      // Perm Services
+      { nameEn: "Permanent Straight", nameVi: "Duỗi thẳng vĩnh viễn", price: 25000, duration: 180, desc: "Long-lasting chemical straightening treatment" },
+      { nameEn: "Touch Up Root (Perm Straight)", nameVi: "Duỗi chân tóc", price: 20000, duration: 120, desc: "Root touch-up for previously straightened hair" },
+      { nameEn: "Women's Perm", nameVi: "Uốn tóc nữ", price: 10000, duration: 120, desc: "Classic or beach-wave perm for lasting curls" },
+      { nameEn: "Men's Perm", nameVi: "Uốn tóc nam", price: 6000, duration: 60, desc: "Textured perm for volume and natural-looking waves" },
+      { nameEn: "Keratin Treatment", nameVi: "Phục hồi Keratin", price: 15000, duration: 120, desc: "Smoothing treatment for frizz-free hair up to 3 months" },
     ];
 
     const makeupServices = [

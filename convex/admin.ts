@@ -44,6 +44,67 @@ export const updateService = mutation({
   },
 });
 
+// Replaces ALL services with a fresh list. Run from the Convex dashboard after updating seed.ts.
+export const replaceAllServices = mutation({
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
+
+    // Delete all existing services
+    const existing = await ctx.db.query("services").collect();
+    for (const svc of existing) {
+      await ctx.db.delete(svc._id);
+    }
+
+    const services: Array<{
+      category: "hair" | "makeup";
+      nameEn: string;
+      nameVi: string;
+      descriptionEn: string;
+      price: number;
+      durationMinutes: number;
+      sortOrder: number;
+    }> = [
+      // --- CUT & FINISH ---
+      { category: "hair", nameEn: "Women's Cut", nameVi: "Cắt tóc nữ", descriptionEn: "Precision cut with wash and blow-dry styling", price: 4000, durationMinutes: 60, sortOrder: 1 },
+      { category: "hair", nameEn: "Men's Cut", nameVi: "Cắt tóc nam", descriptionEn: "Classic or modern cut with hot towel finish", price: 3000, durationMinutes: 30, sortOrder: 2 },
+      // --- COLOR SERVICES ---
+      { category: "hair", nameEn: "Partial Highlights", nameVi: "Nhuộm highlight một phần", descriptionEn: "Foil highlights on top and crown for a sun-kissed look", price: 18000, durationMinutes: 120, sortOrder: 3 },
+      { category: "hair", nameEn: "Full Highlights", nameVi: "Nhuộm highlight toàn bộ", descriptionEn: "Full head foil highlights for maximum dimension", price: 25000, durationMinutes: 180, sortOrder: 4 },
+      { category: "hair", nameEn: "Balayage", nameVi: "Nhuộm Balayage", descriptionEn: "Hand-painted color for a natural, seamless gradient", price: 25000, durationMinutes: 180, sortOrder: 5 },
+      { category: "hair", nameEn: "Solid Color (No Bleach)", nameVi: "Nhuộm một màu (không tẩy)", descriptionEn: "Full head single-process color, no bleach required", price: 12000, durationMinutes: 90, sortOrder: 6 },
+      { category: "hair", nameEn: "Touch Up Root (Color)", nameVi: "Nhuộm chân tóc", descriptionEn: "Root touch-up to blend regrowth with existing color", price: 8000, durationMinutes: 60, sortOrder: 7 },
+      { category: "hair", nameEn: "Color Correction", nameVi: "Sửa màu tóc", descriptionEn: "Add-on service to correct uneven or unwanted color", price: 5000, durationMinutes: 30, sortOrder: 8 },
+      // --- PERM SERVICES ---
+      { category: "hair", nameEn: "Permanent Straight", nameVi: "Duỗi thẳng vĩnh viễn", descriptionEn: "Long-lasting chemical straightening treatment", price: 25000, durationMinutes: 180, sortOrder: 9 },
+      { category: "hair", nameEn: "Touch Up Root (Perm Straight)", nameVi: "Duỗi chân tóc", descriptionEn: "Root touch-up for previously straightened hair", price: 20000, durationMinutes: 120, sortOrder: 10 },
+      { category: "hair", nameEn: "Women's Perm", nameVi: "Uốn tóc nữ", descriptionEn: "Classic or beach-wave perm for lasting curls", price: 10000, durationMinutes: 120, sortOrder: 11 },
+      { category: "hair", nameEn: "Men's Perm", nameVi: "Uốn tóc nam", descriptionEn: "Textured perm for volume and natural-looking waves", price: 6000, durationMinutes: 60, sortOrder: 12 },
+      { category: "hair", nameEn: "Keratin Treatment", nameVi: "Phục hồi Keratin", descriptionEn: "Smoothing treatment for frizz-free hair up to 3 months", price: 15000, durationMinutes: 120, sortOrder: 13 },
+      // --- MAKEUP ---
+      { category: "makeup", nameEn: "Bridal Makeup", nameVi: "Trang điểm cô dâu", descriptionEn: "Long-lasting bridal look with trial included", price: 15000, durationMinutes: 90, sortOrder: 20 },
+      { category: "makeup", nameEn: "Special Event Makeup", nameVi: "Trang điểm sự kiện", descriptionEn: "Glamorous makeup for prom, gala, or photoshoots", price: 7500, durationMinutes: 60, sortOrder: 21 },
+    ];
+
+    for (const svc of services) {
+      await ctx.db.insert("services", {
+        category: svc.category,
+        nameEn: svc.nameEn,
+        nameVi: svc.nameVi,
+        descriptionEn: svc.descriptionEn,
+        descriptionVi: undefined,
+        price: svc.price,
+        durationMinutes: svc.durationMinutes,
+        imageUrl: undefined,
+        isActive: true,
+        sortOrder: svc.sortOrder,
+      });
+    }
+
+    return `Replaced all services: ${services.length} inserted`;
+  },
+});
+
 export const createTeamMember = mutation({
   args: {
     name: v.string(),
