@@ -7,7 +7,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://*.convex.cloud https://*.cloudfront.net https://*.stripe.com https://img.clerk.com",
-  "connect-src 'self' https://*.convex.cloud https://*.convex.site https://*.clerk.accounts.dev https://clerk.xinhandshine.com https://*.sentry.io https://api.stripe.com",
+  "connect-src 'self' https://*.convex.cloud https://*.convex.site wss://*.convex.cloud wss://*.convex.site https://*.clerk.accounts.dev https://clerk.xinhandshine.com https://*.sentry.io https://api.stripe.com",
   "frame-src https://js.stripe.com https://hooks.stripe.com https://*.clerk.accounts.dev",
   "worker-src 'self' blob:",
 ].join("; ");
