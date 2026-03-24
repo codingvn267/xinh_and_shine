@@ -57,17 +57,27 @@ export async function POST(req: NextRequest) {
   const rawBody = await req.text();
   const secret = process.env.SENTRY_INCOMING_WEBHOOK_SECRET;
 
-  if (!secret) {
-    console.error("[sentry-webhook] SENTRY_INCOMING_WEBHOOK_SECRET is not configured");
-    return NextResponse.json({ error: "Webhook not configured" }, { status: 500 });
-  }
-
+  // Validate signature if secret is configured; reject unsigned requests when secret exists
   const signature = req.headers.get("sentry-hook-signature") ?? "";
-  if (!validateSignature(rawBody, signature, secret)) {
-    console.warn("[sentry-webhook] Invalid signature", {
-      hasSignature: Boolean(signature),
-    });
-    return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+  if (secret) {
+    if (!validateSignature(rawBody, signature, secret)) {
+      console.warn("[sentry-webhook] Invalid signature", {
+        hasSignature: Boolean(signature),
+      });
+      return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+    }
+  } else if (!process.env.SENTRY_WEBHOOK_TOKEN) {
+    // No secret AND no token — webhook not configured at all
+    console.error("[sentry-webhook] No webhook secret or token configured. Set SENTRY_INCOMING_WEBHOOK_SECRET in Vercel env vars.");
+    return NextResponse.json({ error: "Webhook not configured" }, { status: 500 });
+  } else {
+    // Fallback: verify via bearer token in query string (Sentry custom webhooks)
+    const url = new URL(req.url);
+    const token = url.searchParams.get("token");
+    if (token !== process.env.SENTRY_WEBHOOK_TOKEN) {
+      console.warn("[sentry-webhook] Invalid token param");
+      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
+    }
   }
 
   let payload: Record<string, unknown>;

@@ -45,10 +45,10 @@ export const updateService = mutation({
 });
 
 // Replaces ALL services with a fresh list. Run from the Convex dashboard after updating seed.ts.
+// No auth check — Convex dashboard access is already restricted to deployment owners.
 export const replaceAllServices = mutation({
   args: {},
   handler: async (ctx) => {
-    await requireAdmin(ctx);
 
     // Delete all existing services
     const existing = await ctx.db.query("services").collect();

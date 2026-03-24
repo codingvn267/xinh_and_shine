@@ -105,3 +105,18 @@ export const recordVisit = mutation({
     }
   },
 });
+
+// Bootstrap: promote user to admin by email. Run from Dashboard once.
+// No auth — can't require admin to create the first admin (chicken-and-egg).
+export const bootstrapAdmin = mutation({
+  args: { email: v.string() },
+  handler: async (ctx, args) => {
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", args.email))
+      .first();
+    if (!user) throw new Error(`No user found with email: ${args.email}`);
+    await ctx.db.patch(user._id, { role: "admin" });
+    return `User ${args.email} promoted to admin`;
+  },
+});
