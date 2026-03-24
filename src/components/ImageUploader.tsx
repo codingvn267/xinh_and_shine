@@ -51,12 +51,23 @@ export default function ImageUploader({ folder, onUploaded, label = "Upload Imag
         body: file,
       });
 
-      if (!uploadRes.ok) throw new Error("Upload to S3 failed");
+      if (!uploadRes.ok) {
+        const errorText = await uploadRes.text().catch(() => "");
+        throw new Error(
+          `Upload to S3 failed (${uploadRes.status} ${uploadRes.statusText})${
+            errorText ? `: ${errorText.slice(0, 200)}` : ""
+          }`
+        );
+      }
 
       setPreview(publicUrl);
       onUploaded(publicUrl);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
+      if (err instanceof TypeError) {
+        setError("Upload blocked by browser/network (likely S3 CORS or site CSP connect-src). Check console Network + CSP errors.");
+      } else {
+        setError(err instanceof Error ? err.message : "Upload failed");
+      }
     } finally {
       setUploading(false);
     }
