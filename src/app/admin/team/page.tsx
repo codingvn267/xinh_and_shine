@@ -28,7 +28,7 @@ export default function AdminTeamPage() {
   const [submitError, setSubmitError] = useState("");
 
   const isCheckingAccess = isConvexAuthLoading || (isConvexAuthenticated && currentUser === undefined);
-  const isAdmin = currentUser?.role === "admin";
+  const isAdmin = currentUser?.isAdmin ?? currentUser?.role === "admin";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -37,7 +37,7 @@ export default function AdminTeamPage() {
       return;
     }
     if (!isAdmin) {
-      setSubmitError("Admin role required. Promote your account in Convex users table first.");
+      setSubmitError("Admin access required. If this account should be allowed, verify its Clerk user ID is in ADMIN_CLERK_USER_IDS and sign in again.");
       return;
     }
 
@@ -83,8 +83,13 @@ export default function AdminTeamPage() {
             {!isCheckingAccess && !isAdmin && (
               <div className="card" style={{ maxWidth: 700, marginBottom: "1rem", padding: "1rem", border: "1px solid #f59e0b" }}>
                 <p style={{ margin: 0 }}>
-                  ⚠️ Your signed-in account is not an admin in Convex yet. Team create/update actions will fail with unauthorized.
-                  Run <code>users:bootstrapAdmin</code> in Convex dashboard once for your email, then refresh.
+                  ⚠️ Your signed-in account is not recognized as an admin yet. Team create/update actions will fail with unauthorized.
+                  Verify this Clerk account is allowlisted in Convex via <code>ADMIN_CLERK_USER_IDS</code>, then sign out and sign back in.
+                </p>
+                <p style={{ margin: "0.75rem 0 0", fontSize: "0.9rem", color: "var(--muted)" }}>
+                  Convex sees Clerk ID: <code>{currentUser?.clerkId ?? "unknown"}</code>
+                  {" · "}
+                  role: <code>{currentUser?.role ?? "none"}</code>
                 </p>
               </div>
             )}
@@ -171,7 +176,7 @@ export default function AdminTeamPage() {
                         return;
                       }
                       if (!isAdmin) {
-                        setSubmitError("Admin role required to update team members.");
+                        setSubmitError("Admin access required to update team members.");
                         return;
                       }
                       try {

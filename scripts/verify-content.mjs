@@ -12,7 +12,13 @@ if (fs.existsSync(envLocalPath)) {
     const idx = trimmed.indexOf("=");
     if (idx <= 0) continue;
     const k = trimmed.slice(0, idx).trim();
-    const v = trimmed.slice(idx + 1).trim();
+    let v = trimmed.slice(idx + 1).trim();
+    if (
+      (v.startsWith('"') && v.endsWith('"')) ||
+      (v.startsWith("'") && v.endsWith("'"))
+    ) {
+      v = v.slice(1, -1);
+    }
     if (!(k in process.env)) process.env[k] = v;
   }
 }

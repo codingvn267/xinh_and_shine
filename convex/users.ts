@@ -2,13 +2,26 @@ import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { requireAdmin, requireAuth, requireStaffOrAdmin } from "./auth";
 
-import { getCurrentUser } from "./auth";
+import { getCurrentUser, getCurrentUserRole } from "./auth";
 
 // Returns the current signed-in user (with email fallback for clerkId mismatch).
 export const me = query({
   args: {},
   handler: async (ctx) => {
-    return await getCurrentUser(ctx);
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return null;
+
+    const user = await getCurrentUser(ctx);
+    const role = await getCurrentUserRole(ctx);
+
+    return {
+      _id: user?._id ?? null,
+      clerkId: identity.subject,
+      email: user?.email ?? identity.email?.toLowerCase() ?? null,
+      name: user?.name ?? null,
+      role,
+      isAdmin: role === "admin",
+    };
   },
 });
 

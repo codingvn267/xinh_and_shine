@@ -47,3 +47,4 @@ next-env.d.ts
 # Convex
 convex/_generated
 src/app/globals.css.bak
+.env*.local
