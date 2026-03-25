@@ -2,6 +2,16 @@ import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { requireAdmin, requireAuth, requireStaffOrAdmin } from "./auth";
 
+import { getCurrentUser } from "./auth";
+
+// Returns the current signed-in user (with email fallback for clerkId mismatch).
+export const me = query({
+  args: {},
+  handler: async (ctx) => {
+    return await getCurrentUser(ctx);
+  },
+});
+
 export const getByClerkId = query({
   args: { clerkId: v.string() },
   handler: async (ctx, args) => {
@@ -145,5 +155,24 @@ export const bootstrapAdmin = mutation({
     if (!user) throw new Error(`No user found with email: ${normalizedEmail}`);
     await ctx.db.patch(user._id, { role: "admin" });
     return `User ${normalizedEmail} promoted to admin`;
+  },
+});
+
+// Temporary debug query — no auth. Remove after debugging.
+export const debugLookup = query({
+  args: { email: v.string() },
+  handler: async (ctx, args) => {
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", args.email.toLowerCase()))
+      .first();
+    if (!user) return { found: false };
+    return {
+      found: true,
+      clerkId: user.clerkId,
+      email: user.email,
+      role: user.role,
+      name: user.name,
+    };
   },
 });

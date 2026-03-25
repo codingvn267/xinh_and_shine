@@ -10,10 +10,7 @@ import ImageUploader from "@/components/ImageUploader";
 export default function AdminTeamPage() {
   const { user, isSignedIn } = useUser();
   const members = useQuery(api.team.list, { activeOnly: false });
-  const currentUser = useQuery(
-    api.users.getByClerkId,
-    isSignedIn && user?.id ? { clerkId: user.id } : "skip"
-  );
+  const currentUser = useQuery(api.users.me, isSignedIn ? {} : "skip");
   const createMember = useMutation(api.admin.createTeamMember);
   const updateMember = useMutation(api.admin.updateTeamMember);
 
