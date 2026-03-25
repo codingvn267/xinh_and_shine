@@ -158,21 +158,3 @@ export const bootstrapAdmin = mutation({
   },
 });
 
-// Temporary debug query — no auth. Remove after debugging.
-export const debugLookup = query({
-  args: { email: v.string() },
-  handler: async (ctx, args) => {
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_email", (q) => q.eq("email", args.email.toLowerCase()))
-      .first();
-    if (!user) return { found: false };
-    return {
-      found: true,
-      clerkId: user.clerkId,
-      email: user.email,
-      role: user.role,
-      name: user.name,
-    };
-  },
-});

@@ -1,16 +1,15 @@
 "use client";
 import { useState } from "react";
-import { useUser } from "@clerk/nextjs";
-import { useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "@/../convex/_generated/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ImageUploader from "@/components/ImageUploader";
 
 export default function AdminTeamPage() {
-  const { user, isSignedIn } = useUser();
+  const { isAuthenticated: isConvexAuthenticated, isLoading: isConvexAuthLoading } = useConvexAuth();
   const members = useQuery(api.team.list, { activeOnly: false });
-  const currentUser = useQuery(api.users.me, isSignedIn ? {} : "skip");
+  const currentUser = useQuery(api.users.me, isConvexAuthenticated ? {} : "skip");
   const createMember = useMutation(api.admin.createTeamMember);
   const updateMember = useMutation(api.admin.updateTeamMember);
 
@@ -28,10 +27,15 @@ export default function AdminTeamPage() {
   const [success, setSuccess] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
+  const isCheckingAccess = isConvexAuthLoading || (isConvexAuthenticated && currentUser === undefined);
   const isAdmin = currentUser?.role === "admin";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (isCheckingAccess) {
+      setSubmitError("Still verifying admin access. Try again in a moment.");
+      return;
+    }
     if (!isAdmin) {
       setSubmitError("Admin role required. Promote your account in Convex users table first.");
       return;
@@ -70,7 +74,13 @@ export default function AdminTeamPage() {
             <h1>👥 Manage Team</h1>
             <p className="section-sub">Add and manage stylists and staff members.</p>
 
-            {!isAdmin && (
+            {isCheckingAccess && (
+              <div className="card" style={{ maxWidth: 700, marginBottom: "1rem", padding: "1rem", border: "1px solid #64748b" }}>
+                <p style={{ margin: 0 }}>Checking admin access...</p>
+              </div>
+            )}
+
+            {!isCheckingAccess && !isAdmin && (
               <div className="card" style={{ maxWidth: 700, marginBottom: "1rem", padding: "1rem", border: "1px solid #f59e0b" }}>
                 <p style={{ margin: 0 }}>
                   ⚠️ Your signed-in account is not an admin in Convex yet. Team create/update actions will fail with unauthorized.
@@ -129,7 +139,7 @@ export default function AdminTeamPage() {
                   />
                 </div>
 
-                <button className="btn btn-primary" type="submit" disabled={saving || !form.name || !form.roleEn || !isAdmin} style={{ marginTop: "1rem", width: "100%" }}>
+                <button className="btn btn-primary" type="submit" disabled={saving || isCheckingAccess || !form.name || !form.roleEn || !isAdmin} style={{ marginTop: "1rem", width: "100%" }}>
                   {saving ? "Saving..." : "Add Team Member"}
                 </button>
                 {success && <p style={{ color: "green", marginTop: 8 }}>✅ Team member added!</p>}
@@ -156,6 +166,10 @@ export default function AdminTeamPage() {
                     className="btn btn-outline"
                     style={{ fontSize: "0.75rem", padding: "4px 8px", marginTop: 8, width: "100%", color: member.isActive ? "red" : "green", borderColor: member.isActive ? "red" : "green" }}
                     onClick={async () => {
+                      if (isCheckingAccess) {
+                        setSubmitError("Still verifying admin access. Try again in a moment.");
+                        return;
+                      }
                       if (!isAdmin) {
                         setSubmitError("Admin role required to update team members.");
                         return;
