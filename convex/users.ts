@@ -5,8 +5,11 @@ import { requireAdmin, requireAuth, requireStaffOrAdmin } from "./auth";
 export const getByClerkId = query({
   args: { clerkId: v.string() },
   handler: async (ctx, args) => {
-    const identity = await requireAuth(ctx);
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return null; // Auth not ready yet — don't crash the page
+
     if (identity.subject !== args.clerkId) {
+      // Viewing someone else's data — require staff/admin
       await requireStaffOrAdmin(ctx);
     }
     const users = await ctx.db
