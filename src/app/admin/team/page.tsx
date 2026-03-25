@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useUser } from "@clerk/nextjs";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/../convex/_generated/api";
 import Navbar from "@/components/Navbar";
@@ -7,7 +8,12 @@ import Footer from "@/components/Footer";
 import ImageUploader from "@/components/ImageUploader";
 
 export default function AdminTeamPage() {
+  const { user, isSignedIn } = useUser();
   const members = useQuery(api.team.list, { activeOnly: false });
+  const currentUser = useQuery(
+    api.users.getByClerkId,
+    isSignedIn && user?.id ? { clerkId: user.id } : "skip"
+  );
   const createMember = useMutation(api.admin.createTeamMember);
   const updateMember = useMutation(api.admin.updateTeamMember);
 
@@ -23,10 +29,19 @@ export default function AdminTeamPage() {
   });
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
+  const isAdmin = currentUser?.role === "admin";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!isAdmin) {
+      setSubmitError("Admin role required. Promote your account in Convex users table first.");
+      return;
+    }
+
     setSaving(true);
+    setSubmitError("");
     try {
       await createMember({
         name: form.name,
@@ -42,6 +57,8 @@ export default function AdminTeamPage() {
       setForm({ name: "", roleEn: "", roleVi: "", bioEn: "", bioVi: "", photoUrl: "", yearsExperience: 1, specialties: "" });
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Failed to add team member");
     } finally {
       setSaving(false);
     }
@@ -56,7 +73,15 @@ export default function AdminTeamPage() {
             <h1>👥 Manage Team</h1>
             <p className="section-sub">Add and manage stylists and staff members.</p>
 
-            {/* Add Member Form */}
+            {!isAdmin && (
+              <div className="card" style={{ maxWidth: 700, marginBottom: "1rem", padding: "1rem", border: "1px solid #f59e0b" }}>
+                <p style={{ margin: 0 }}>
+                  ⚠️ Your signed-in account is not an admin in Convex yet. Team create/update actions will fail with unauthorized.
+                  Run <code>users:bootstrapAdmin</code> in Convex dashboard once for your email, then refresh.
+                </p>
+              </div>
+            )}
+
             <div className="card" style={{ maxWidth: 600, marginBottom: "2rem", padding: "1.5rem" }}>
               <h2 style={{ marginBottom: "1rem" }}>Add New Team Member</h2>
               <form onSubmit={handleSubmit}>
@@ -107,14 +132,14 @@ export default function AdminTeamPage() {
                   />
                 </div>
 
-                <button className="btn btn-primary" type="submit" disabled={saving || !form.name || !form.roleEn} style={{ marginTop: "1rem", width: "100%" }}>
+                <button className="btn btn-primary" type="submit" disabled={saving || !form.name || !form.roleEn || !isAdmin} style={{ marginTop: "1rem", width: "100%" }}>
                   {saving ? "Saving..." : "Add Team Member"}
                 </button>
                 {success && <p style={{ color: "green", marginTop: 8 }}>✅ Team member added!</p>}
+                {submitError && <p style={{ color: "red", marginTop: 8 }}>{submitError}</p>}
               </form>
             </div>
 
-            {/* Current Team */}
             <h2>Current Team ({members?.length ?? 0} members)</h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "1rem", marginTop: "1rem" }}>
               {members?.map((member) => (
@@ -133,7 +158,17 @@ export default function AdminTeamPage() {
                   <button
                     className="btn btn-outline"
                     style={{ fontSize: "0.75rem", padding: "4px 8px", marginTop: 8, width: "100%", color: member.isActive ? "red" : "green", borderColor: member.isActive ? "red" : "green" }}
-                    onClick={() => updateMember({ id: member._id, isActive: !member.isActive })}
+                    onClick={async () => {
+                      if (!isAdmin) {
+                        setSubmitError("Admin role required to update team members.");
+                        return;
+                      }
+                      try {
+                        await updateMember({ id: member._id, isActive: !member.isActive });
+                      } catch (err) {
+                        setSubmitError(err instanceof Error ? err.message : "Failed to update team member");
+                      }
+                    }}
                   >
                     {member.isActive ? "Deactivate" : "Reactivate"}
                   </button>

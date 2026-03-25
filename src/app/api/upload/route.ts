@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { createPresignedUpload } from "@/lib/aws/s3";
 
+export const runtime = "nodejs";
+
 const ALLOWED_TYPES = [
   "image/jpeg",
   "image/png",
@@ -48,12 +50,22 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const result = await createPresignedUpload({
-    folder: folder as (typeof ALLOWED_FOLDERS)[number],
-    filename,
-    contentType,
-    maxSizeBytes: MAX_SIZE,
-  });
+  try {
+    const result = await createPresignedUpload({
+      folder: folder as (typeof ALLOWED_FOLDERS)[number],
+      filename,
+      contentType,
+      maxSizeBytes: MAX_SIZE,
+    });
 
-  return NextResponse.json(result);
+    return NextResponse.json(result);
+  } catch (error) {
+    return NextResponse.json(
+      {
+        error: "Failed to create upload URL",
+        detail: error instanceof Error ? error.message : "Unknown upload signer error",
+      },
+      { status: 500 }
+    );
+  }
 }

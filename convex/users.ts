@@ -40,6 +40,13 @@ export const upsert = mutation({
     avatarUrl: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    const identity = await requireAuth(ctx);
+    if (identity.subject !== args.clerkId) {
+      throw new Error("Unauthorized: clerkId mismatch");
+    }
+
+    const normalizedEmail = args.email.toLowerCase();
+
     const existing = await ctx.db
       .query("users")
       .withIndex("by_clerkId", (q) => q.eq("clerkId", args.clerkId))
@@ -47,7 +54,7 @@ export const upsert = mutation({
 
     if (existing) {
       await ctx.db.patch(existing._id, {
-        email: args.email,
+        email: normalizedEmail,
         name: args.name,
         phone: args.phone,
         avatarUrl: args.avatarUrl,
@@ -55,9 +62,25 @@ export const upsert = mutation({
       return existing._id;
     }
 
+    // Re-link when an older record exists by email but with stale clerkId.
+    const byEmail = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", normalizedEmail))
+      .first();
+    if (byEmail) {
+      await ctx.db.patch(byEmail._id, {
+        clerkId: args.clerkId,
+        email: normalizedEmail,
+        name: args.name,
+        phone: args.phone,
+        avatarUrl: args.avatarUrl,
+      });
+      return byEmail._id;
+    }
+
     return await ctx.db.insert("users", {
       clerkId: args.clerkId,
-      email: args.email,
+      email: normalizedEmail,
       name: args.name,
       phone: args.phone,
       avatarUrl: args.avatarUrl,
@@ -111,12 +134,13 @@ export const recordVisit = mutation({
 export const bootstrapAdmin = mutation({
   args: { email: v.string() },
   handler: async (ctx, args) => {
+    const normalizedEmail = args.email.trim().toLowerCase();
     const user = await ctx.db
       .query("users")
-      .withIndex("by_email", (q) => q.eq("email", args.email))
+      .withIndex("by_email", (q) => q.eq("email", normalizedEmail))
       .first();
-    if (!user) throw new Error(`No user found with email: ${args.email}`);
+    if (!user) throw new Error(`No user found with email: ${normalizedEmail}`);
     await ctx.db.patch(user._id, { role: "admin" });
-    return `User ${args.email} promoted to admin`;
+    return `User ${normalizedEmail} promoted to admin`;
   },
 });

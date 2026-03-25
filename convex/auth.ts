@@ -3,15 +3,31 @@ import { QueryCtx, MutationCtx } from "./_generated/server";
 /**
  * Get the current authenticated user from the users table.
  * Returns null if not authenticated or user not found.
+ *
+ * Resilience: if clerkId changed (e.g. Clerk instance migration) we fallback to
+ * matching by email and auto-heal clerkId.
  */
 export async function getCurrentUser(ctx: QueryCtx | MutationCtx) {
   const identity = await ctx.auth.getUserIdentity();
   if (!identity) return null;
-  const user = await ctx.db
+
+  const byClerkId = await ctx.db
     .query("users")
     .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
     .first();
-  return user;
+  if (byClerkId) return byClerkId;
+
+  const email = identity.email?.toLowerCase();
+  if (!email) return null;
+
+  const byEmail = await ctx.db
+    .query("users")
+    .withIndex("by_email", (q) => q.eq("email", email))
+    .first();
+
+  // Return user found by email (read-only).
+  // The upsert mutation handles clerkId re-linking on next sign-in.
+  return byEmail ?? null;
 }
 
 /**

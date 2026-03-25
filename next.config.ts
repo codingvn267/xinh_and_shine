@@ -1,13 +1,28 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 
+const cloudfrontDomain = process.env.AWS_CLOUDFRONT_DOMAIN?.trim();
+const s3Bucket = process.env.AWS_S3_BUCKET?.trim();
+const s3Region = process.env.AWS_REGION?.trim();
+const s3Host = s3Bucket && s3Region ? `${s3Bucket}.s3.${s3Region}.amazonaws.com` : undefined;
+
+const mediaHosts = [
+  "https://*.cloudfront.net",
+  "https://*.amazonaws.com",
+  "https://xinh-and-shine-media.s3.us-east-1.amazonaws.com",
+  cloudfrontDomain ? `https://${cloudfrontDomain}` : undefined,
+  s3Host ? `https://${s3Host}` : undefined,
+]
+  .filter(Boolean)
+  .join(" ");
+
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://*.clerk.accounts.dev https://clerk.xinhandshine.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://*.convex.cloud https://*.cloudfront.net https://*.stripe.com https://img.clerk.com https://xinh-and-shine-media.s3.us-east-1.amazonaws.com https://*.amazonaws.com",
-  "connect-src 'self' https://*.convex.cloud https://*.convex.site wss://*.convex.cloud wss://*.convex.site https://*.clerk.accounts.dev https://clerk.xinhandshine.com https://*.sentry.io https://api.stripe.com https://xinh-and-shine-media.s3.us-east-1.amazonaws.com https://*.amazonaws.com", 
+  `img-src 'self' data: blob: https://*.convex.cloud https://*.stripe.com https://img.clerk.com ${mediaHosts}`,
+  `connect-src 'self' https://*.convex.cloud https://*.convex.site wss://*.convex.cloud wss://*.convex.site https://*.clerk.accounts.dev https://clerk.xinhandshine.com https://*.sentry.io https://api.stripe.com ${mediaHosts}`,
   "frame-src https://js.stripe.com https://hooks.stripe.com https://*.clerk.accounts.dev",
   "worker-src 'self' blob:",
 ].join("; ");
