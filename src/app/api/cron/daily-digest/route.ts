@@ -204,7 +204,7 @@ async function sendCustomerReminders(
           to: b.customerEmail,
           subject: "Appointment Reminder ⏰ — Xinh & Shine Hair Lab",
           html,
-        }).catch((err) => console.error(`[reminder] Email failed for ${b._id}:`, err))
+        })
       );
     }
 
@@ -218,19 +218,24 @@ async function sendCustomerReminders(
         lang: "en",
       });
       promises.push(
-        sendSms({ phoneNumber: b.customerPhone, message: msg }).catch((err) =>
-          console.error(`[reminder] SMS failed for ${b._id}:`, err)
-        )
+        sendSms({ phoneNumber: b.customerPhone, message: msg })
       );
     }
 
     if (promises.length > 0) {
-      await Promise.allSettled(promises);
-      // Mark reminder as sent in Convex
-      await convex
-        .mutation(api.bookings.markReminderSent, { id: b._id as Id<"bookings"> })
-        .catch((err) => console.error(`[reminder] markReminderSent failed for ${b._id}:`, err));
-      sent++;
+      const results = await Promise.allSettled(promises);
+      // Only mark as sent if at least one delivery succeeded
+      const anySucceeded = results.some(
+        (r) => r.status === "fulfilled" && r.value !== undefined
+      );
+      if (anySucceeded) {
+        await convex
+          .mutation(api.bookings.markReminderSent, { id: b._id as Id<"bookings"> })
+          .catch((err) => console.error(`[reminder] markReminderSent failed for ${b._id}:`, err));
+        sent++;
+      } else {
+        console.error(`[reminder] All deliveries failed for ${b._id}, will retry next run`);
+      }
     }
   }
 

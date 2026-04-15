@@ -3,7 +3,7 @@ import Stripe from "stripe";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "@/../convex/_generated/api";
 import { sendEmail } from "@/lib/aws/ses";
-import { bookingConfirmationHtml } from "@/lib/aws/email-templates";
+import { bookingConfirmationHtml, giftCardPurchaseHtml } from "@/lib/aws/email-templates";
 
 const TELEGRAM_API = "https://api.telegram.org";
 
@@ -112,27 +112,53 @@ export async function POST(request: NextRequest) {
     if (session.payment_status === "paid") {
       const flow = session.metadata?.flow;
       if (flow === "gift_card") {
-        await convex.mutation(api.giftCards.createFromWebhook, {
+        const recipientEmail = session.metadata?.recipientEmail || "";
+        const recipientName = session.metadata?.recipientName || "";
+        const senderName = session.metadata?.senderName || undefined;
+        const message = session.metadata?.message || undefined;
+        const amount = Number(session.metadata?.amount || 0);
+
+        const result = await convex.mutation(api.giftCards.createFromWebhook, {
           webhookToken: process.env.INTERNAL_WEBHOOK_TOKEN || "",
           stripePaymentId: session.id,
-          amount: Number(session.metadata?.amount || 0),
-          recipientName: session.metadata?.recipientName || "",
-          recipientEmail: session.metadata?.recipientEmail || "",
-          senderName: session.metadata?.senderName || undefined,
-          message: session.metadata?.message || undefined,
+          amount,
+          recipientName,
+          recipientEmail,
+          senderName,
+          message,
         });
+
+        // Only send email for newly created gift cards (idempotent)
+        if (result && !result.alreadyExisted && recipientEmail) {
+          const dollars = (amount / 100).toFixed(2);
+          const html = giftCardPurchaseHtml({
+            recipientName,
+            senderName,
+            amount: `$${dollars}`,
+            code: result.code,
+            message,
+            lang: "en",
+          });
+          await sendEmail({
+            to: recipientEmail,
+            subject: "You received a Gift Card! 🎁 — Xinh & Shine Hair Lab",
+            html,
+          }).catch((err) => console.error("[webhook] Gift card email failed:", err));
+        }
       } else {
-        await convex.mutation(api.bookings.confirmPayment, {
+        const result = await convex.mutation(api.bookings.confirmPayment, {
           stripeSessionId: session.id,
         });
 
-        // Send booking notifications (Telegram + email)
-        const meta = (session.metadata || {}) as Record<string, string>;
-        const amount = session.amount_total || 0;
-        await Promise.allSettled([
-          notifyBookingTelegram(meta, amount),
-          notifyBookingEmail(meta, amount),
-        ]);
+        // Only send notifications if the booking was newly confirmed (not a replay)
+        if (result) {
+          const meta = (session.metadata || {}) as Record<string, string>;
+          const amount = session.amount_total || 0;
+          await Promise.allSettled([
+            notifyBookingTelegram(meta, amount),
+            notifyBookingEmail(meta, amount),
+          ]);
+        }
       }
     }
   }

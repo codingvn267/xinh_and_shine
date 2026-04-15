@@ -25,7 +25,10 @@ export const getBySlug = query({
       .query("blogPosts")
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
       .collect();
-    return posts[0] ?? null;
+    const post = posts[0] ?? null;
+    // Only return published posts to the public
+    if (post && !post.isPublished) return null;
+    return post;
   },
 });
 

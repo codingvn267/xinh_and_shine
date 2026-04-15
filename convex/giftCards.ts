@@ -71,11 +71,11 @@ export const createFromWebhook = mutation({
       .query("giftCards")
       .filter((q) => q.eq(q.field("stripePaymentId"), args.stripePaymentId))
       .first();
-    if (existing) return existing._id;
+    if (existing) return { id: existing._id, code: existing.code, alreadyExisted: true };
 
     const code = generateCode();
     const oneYear = 365 * 24 * 60 * 60 * 1000;
-    return await ctx.db.insert("giftCards", {
+    const id = await ctx.db.insert("giftCards", {
       code,
       amount: args.amount,
       balance: args.amount,
@@ -88,6 +88,7 @@ export const createFromWebhook = mutation({
       createdAt: Date.now(),
       expiresAt: Date.now() + oneYear,
     });
+    return { id, code, alreadyExisted: false };
   },
 });
 

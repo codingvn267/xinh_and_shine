@@ -3,6 +3,39 @@ import type { MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { requireAuth, requireStaffOrAdmin } from "./auth";
 
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^\d{2}:\d{2}$/;
+
+function validateDateTime(date: string, time: string) {
+  if (!DATE_RE.test(date)) throw new Error("Invalid date format (expected YYYY-MM-DD)");
+  if (!TIME_RE.test(time)) throw new Error("Invalid time format (expected HH:MM)");
+  const parsed = new Date(`${date}T${time}:00`);
+  if (isNaN(parsed.getTime())) throw new Error("Invalid date/time");
+  if (parsed.getTime() < Date.now() - 60_000) throw new Error("Cannot book in the past");
+}
+
+async function checkOverlap(
+  ctx: MutationCtx,
+  stylistId: string | undefined,
+  date: string,
+  time: string,
+  excludeId?: string
+) {
+  if (!stylistId) return;
+  const existing = await ctx.db
+    .query("bookings")
+    .withIndex("by_stylist", (q) => q.eq("stylistId", stylistId as never).eq("date", date))
+    .collect();
+  const conflict = existing.find(
+    (b) =>
+      b.time === time &&
+      b._id !== excludeId &&
+      b.status !== "cancelled" &&
+      b.status !== "no-show"
+  );
+  if (conflict) throw new Error(`Time slot ${time} on ${date} is already booked for this stylist`);
+}
+
 async function logAudit(
   ctx: MutationCtx,
   entity: string,
@@ -104,6 +137,8 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     await requireStaffOrAdmin(ctx);
+    validateDateTime(args.date, args.time);
+    await checkOverlap(ctx, args.stylistId, args.date, args.time);
     return await ctx.db.insert("bookings", {
       ...args,
       status: "pending",
@@ -177,6 +212,8 @@ export const createFromCheckout = mutation({
       .first();
     if (existing) return existing._id;
 
+    validateDateTime(args.date, args.time);
+
     return await ctx.db.insert("bookings", {
       ...args,
       status: "pending_payment",
@@ -198,6 +235,8 @@ export const confirmPayment = mutation({
       .filter((q) => q.eq(q.field("stripeSessionId"), args.stripeSessionId))
       .first();
     if (!booking) return null;
+    // Already confirmed — idempotent, skip side effects
+    if (booking.paymentStatus === "paid") return null;
     await ctx.db.patch(booking._id, {
       status: "confirmed",
       paymentStatus: "paid",
