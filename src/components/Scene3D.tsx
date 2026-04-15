@@ -1,7 +1,7 @@
 "use client";
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, Component, type ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, MeshTransmissionMaterial, Environment } from "@react-three/drei";
+import { Float, Environment } from "@react-three/drei";
 import * as THREE from "three";
 
 /* ── Deterministic pseudo-random (seeded) ── */
@@ -13,8 +13,23 @@ function seededRandom(seed: number) {
   };
 }
 
+/* ── Error boundary — silently hides 3D if WebGL fails ── */
+class Scene3DErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
+
 /* ── Floating glass sphere ── */
-function GlassSphere({ position, scale = 1, speed = 1 }: { position: [number, number, number]; scale?: number; speed?: number }) {
+function GlassSphere({ position, scale = 1, speed = 1, color = "#f8c0d8" }: { position: [number, number, number]; scale?: number; speed?: number; color?: string }) {
   const ref = useRef<THREE.Mesh>(null!);
   useFrame((state) => {
     ref.current.rotation.x = Math.sin(state.clock.elapsedTime * speed * 0.3) * 0.1;
@@ -23,19 +38,16 @@ function GlassSphere({ position, scale = 1, speed = 1 }: { position: [number, nu
   return (
     <Float speed={speed} rotationIntensity={0.2} floatIntensity={0.5} floatingRange={[-0.1, 0.1]}>
       <mesh ref={ref} position={position} scale={scale}>
-        <sphereGeometry args={[1, 64, 64]} />
-        <MeshTransmissionMaterial
-          backside
-          samples={6}
-          thickness={0.4}
-          chromaticAberration={0.15}
-          anisotropy={0.2}
-          distortion={0.3}
-          distortionScale={0.4}
-          temporalDistortion={0.1}
-          ior={1.5}
-          color="#f8c0d8"
+        <sphereGeometry args={[1, 48, 48]} />
+        <meshPhysicalMaterial
+          color={color}
+          transparent
+          opacity={0.35}
           roughness={0.05}
+          metalness={0.1}
+          clearcoat={1}
+          clearcoatRoughness={0.05}
+          envMapIntensity={1.5}
         />
       </mesh>
     </Float>
@@ -43,7 +55,7 @@ function GlassSphere({ position, scale = 1, speed = 1 }: { position: [number, nu
 }
 
 /* ── Floating torus (ring) ── */
-function GlassRing({ position, scale = 1, speed = 0.8 }: { position: [number, number, number]; scale?: number; speed?: number }) {
+function GlassRing({ position, scale = 1, speed = 0.8, color = "#d8b4fe" }: { position: [number, number, number]; scale?: number; speed?: number; color?: string }) {
   const ref = useRef<THREE.Mesh>(null!);
   useFrame((state) => {
     ref.current.rotation.x = Math.sin(state.clock.elapsedTime * speed * 0.5) * 0.3;
@@ -53,18 +65,15 @@ function GlassRing({ position, scale = 1, speed = 0.8 }: { position: [number, nu
     <Float speed={speed} rotationIntensity={0.3} floatIntensity={0.4} floatingRange={[-0.08, 0.08]}>
       <mesh ref={ref} position={position} scale={scale}>
         <torusGeometry args={[1, 0.35, 32, 64]} />
-        <MeshTransmissionMaterial
-          backside
-          samples={6}
-          thickness={0.3}
-          chromaticAberration={0.1}
-          anisotropy={0.1}
-          distortion={0.2}
-          distortionScale={0.3}
-          temporalDistortion={0.08}
-          ior={1.4}
-          color="#d8b4fe"
+        <meshPhysicalMaterial
+          color={color}
+          transparent
+          opacity={0.3}
           roughness={0.05}
+          metalness={0.1}
+          clearcoat={1}
+          clearcoatRoughness={0.05}
+          envMapIntensity={1.5}
         />
       </mesh>
     </Float>
@@ -103,20 +112,21 @@ function Particles({ count = 80 }: { count?: number }) {
 /* ── Main scene ── */
 export default function Scene3D() {
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 0,
-        pointerEvents: "none",
-      }}
-    >
-      <Canvas
-        camera={{ position: [0, 0, 8], fov: 45 }}
-        dpr={[1, 1.5]}
-        gl={{ antialias: true, alpha: true }}
-        style={{ background: "transparent" }}
+    <Scene3DErrorBoundary>
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: "none",
+        }}
       >
+        <Canvas
+          camera={{ position: [0, 0, 8], fov: 45 }}
+          dpr={[1, 1.5]}
+          gl={{ antialias: true, alpha: true, failIfMajorPerformanceCaveat: true }}
+          style={{ background: "transparent" }}
+        >
         <ambientLight intensity={0.6} />
         <directionalLight position={[5, 5, 5]} intensity={0.8} />
         <pointLight position={[-5, 3, 2]} intensity={0.4} color="#e8458b" />
@@ -133,5 +143,6 @@ export default function Scene3D() {
         <Environment preset="city" environmentIntensity={0.3} />
       </Canvas>
     </div>
+    </Scene3DErrorBoundary>
   );
 }
