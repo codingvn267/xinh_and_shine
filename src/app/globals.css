@@ -1300,3 +1300,532 @@ button:focus-visible,
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(120, 107, 142, 0.35);
 }
+
+/* ============================================================
+   Luxury 3D Landing Page — New Section Styles (2026)
+   ============================================================ */
+
+:root {
+  --cream: #fdf6ef;
+  --rose: #c9959d;
+  --rose-light: #f3e0e3;
+  --charcoal: #2a2028;
+  --gold: #c4a265;
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-shadow: 0 8px 32px rgba(42, 32, 40, 0.08);
+}
+
+/* ── Hero Luxe ── */
+.hero-luxe {
+  padding: 8rem 0 4rem;
+  text-align: center;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.hero-luxe-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.eyebrow-luxe {
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--rose);
+  margin: 0;
+}
+
+.hero-headline {
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 0;
+  max-width: 780px;
+  background: linear-gradient(135deg, var(--text) 40%, var(--pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-lead {
+  font-size: 1.15rem;
+  color: var(--muted);
+  max-width: 520px;
+  margin: 0.6rem 0 0;
+  line-height: 1.6;
+}
+
+.hero-cta-row {
+  display: flex;
+  gap: 0.9rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+}
+
+.hero-photo-luxe {
+  margin-top: 2.5rem;
+  width: min(680px, 100%);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+}
+
+.photo-placeholder-luxe {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--rose-light), var(--surface));
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* ── Buttons — Glow & Glass ── */
+.btn-glow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 2rem;
+  font-weight: 700;
+  font-size: 1rem;
+  border: none;
+  border-radius: 100px;
+  background: var(--gradient);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 4px 24px rgba(232, 69, 139, 0.35);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.btn-glow:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 8px 32px rgba(232, 69, 139, 0.45);
+}
+
+.btn-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 2rem;
+  font-weight: 600;
+  font-size: 1rem;
+  border: 1.5px solid var(--glass-border);
+  border-radius: 100px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.btn-glass:hover {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: var(--border);
+  transform: translateY(-1px);
+}
+
+/* ── Section Styling ── */
+.section-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--rose);
+  margin: 0 0 0.5rem;
+}
+
+.section-headline {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 2rem;
+  line-height: 1.15;
+}
+
+.section-dark {
+  background: rgba(244, 240, 250, 0.45);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── Services Cards — Glassmorphism ── */
+.services-luxe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.service-card-luxe {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.service-card-luxe:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--glass-shadow);
+}
+
+.service-icon {
+  font-size: 2.2rem;
+  display: block;
+  margin-bottom: 0.8rem;
+}
+
+.service-card-luxe h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.service-card-luxe p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* ── Gallery — Hover Overlay ── */
+.gallery-luxe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.gallery-card-luxe {
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.gallery-card-luxe:hover {
+  transform: scale(1.03);
+  box-shadow: var(--shadow-lg);
+}
+
+.gallery-card-luxe img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-card-luxe.placeholder {
+  background: linear-gradient(135deg, var(--rose-light), var(--surface));
+}
+
+.gallery-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(42, 32, 40, 0.4);
+  display: flex;
+  align-items: flex-end;
+  padding: 1.2rem;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.gallery-card-luxe:hover .gallery-card-overlay {
+  opacity: 1;
+}
+
+.gallery-card-overlay span {
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* ── Stylists ── */
+.stylists-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.stylist-card {
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+.stylist-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: var(--gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(232, 69, 139, 0.25);
+}
+
+.stylist-card h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+}
+
+.stylist-role {
+  font-size: 0.85rem;
+  color: var(--pink);
+  font-weight: 600;
+  margin: 0 0 0.3rem;
+}
+
+.stylist-specialty {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* ── Products ── */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.product-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  text-align: center;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--glass-shadow);
+}
+
+.product-image-placeholder {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--rose-light), var(--surface));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  margin: 0 auto 1rem;
+}
+
+.product-card h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 0.4rem;
+}
+
+.product-card p {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin: 0 0 0.8rem;
+  line-height: 1.5;
+}
+
+.product-price {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--pink);
+}
+
+/* ── Testimonials ── */
+.testimonials-luxe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.4rem;
+}
+
+.testimonial-card-luxe {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1.8rem 1.5rem;
+  transition: transform var(--transition);
+}
+
+.testimonial-card-luxe:hover {
+  transform: translateY(-2px);
+}
+
+.stars-luxe {
+  color: var(--gold);
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.6rem;
+}
+
+.testimonial-card-luxe blockquote {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text);
+  font-style: italic;
+}
+
+.testimonial-author-luxe {
+  margin: 0.8rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ── Booking CTA ── */
+.booking-box-luxe {
+  text-align: center;
+  background: var(--gradient);
+  border-radius: var(--radius);
+  padding: 3.5rem 2rem;
+  color: #fff;
+  box-shadow: 0 8px 40px rgba(232, 69, 139, 0.2);
+}
+
+.booking-box-luxe h2 {
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  font-weight: 800;
+  margin: 0 0 0.6rem;
+  color: #fff;
+}
+
+.booking-box-luxe p {
+  margin: 0 0 1.5rem;
+  font-size: 1.05rem;
+  opacity: 0.92;
+}
+
+.booking-box-luxe .btn-glow {
+  background: #fff;
+  color: var(--pink);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.booking-box-luxe .btn-glow:hover {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+}
+
+.booking-box-luxe .btn-glass {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.booking-box-luxe .btn-glass:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* ── Location & Hours ── */
+.location-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.location-info h3,
+.hours-card h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0 0 0.6rem;
+}
+
+.location-info p {
+  margin: 0 0 1.2rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.location-info a {
+  color: var(--pink);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.location-info a:hover {
+  text-decoration: underline;
+}
+
+.hours-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.hours-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.hours-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.hours-list li:last-child {
+  border-bottom: none;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .hero-luxe {
+    padding: 5rem 0 3rem;
+    min-height: auto;
+  }
+
+  .hero-headline {
+    font-size: 2rem;
+  }
+
+  .location-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .services-luxe-grid,
+  .gallery-luxe-grid,
+  .stylists-grid,
+  .products-grid,
+  .testimonials-luxe-grid {
+    grid-template-columns: 1fr;
+  }
+}

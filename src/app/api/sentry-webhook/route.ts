@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { sendEmail } from "@/lib/aws/ses";
 
 const TELEGRAM_API = "https://api.telegram.org";
 
@@ -40,6 +41,43 @@ async function sendTelegram(message: string) {
   }
 
   return { ok: true as const };
+}
+
+async function sendAlertEmail(opts: {
+  title: string;
+  level: string;
+  issueUrl: string;
+  issueId: string;
+  file: string;
+}) {
+  const to = process.env.SENTRY_ALERT_EMAIL_TO ?? "hello@xinhandshine.com";
+
+  try {
+    await sendEmail({
+      to,
+      subject: `[Sentry][${opts.level}] ${opts.title}`,
+      text: [
+        "Sentry Alert — xinhandshine.com",
+        `Error: ${opts.title}`,
+        `Level: ${opts.level}`,
+        opts.file ? `Location: ${opts.file}` : null,
+        opts.issueId ? `Issue ID: ${opts.issueId}` : null,
+        opts.issueUrl ? `Sentry: ${opts.issueUrl}` : null,
+      ].filter(Boolean).join("\n"),
+      html: `
+        <h2>Sentry Alert — xinhandshine.com</h2>
+        <p><strong>Error:</strong> ${opts.title}</p>
+        <p><strong>Level:</strong> ${opts.level}</p>
+        ${opts.file ? `<p><strong>Location:</strong> ${opts.file}</p>` : ""}
+        ${opts.issueId ? `<p><strong>Issue ID:</strong> ${opts.issueId}</p>` : ""}
+        ${opts.issueUrl ? `<p><a href="${opts.issueUrl}">View in Sentry</a></p>` : ""}
+      `.trim(),
+    });
+    return { ok: true as const };
+  } catch (error) {
+    console.error("[sentry-webhook] Email send failed", error);
+    return { ok: false as const, reason: "email_send_failed" };
+  }
 }
 
 function validateSignature(rawBody: string, signature: string, secret: string): boolean {
@@ -131,16 +169,25 @@ export async function POST(req: NextRequest) {
     .filter(Boolean)
     .join("\n");
 
-  const tg = await sendTelegram(lines);
-  if (!tg.ok) {
-    return NextResponse.json({ ok: false, forwarded: false, reason: tg.reason }, { status: 500 });
+  const [tg, email] = await Promise.all([
+    sendTelegram(lines),
+    sendAlertEmail({ title, level, issueUrl, issueId: String(issueId), file }),
+  ]);
+
+  if (!tg.ok && !email.ok) {
+    return NextResponse.json(
+      { ok: false, forwarded: false, telegramReason: tg.reason, emailReason: email.reason },
+      { status: 500 },
+    );
   }
 
-  console.log("[sentry-webhook] Forwarded to Telegram", {
+  console.log("[sentry-webhook] Forwarded alert", {
     action,
     level,
     issueId: issueId || undefined,
+    telegramForwarded: tg.ok,
+    emailForwarded: email.ok,
   });
 
-  return NextResponse.json({ ok: true, forwarded: true });
+  return NextResponse.json({ ok: true, forwarded: true, telegramForwarded: tg.ok, emailForwarded: email.ok });
 }
