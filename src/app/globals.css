@@ -155,8 +155,15 @@ body::before {
 }
 
 @keyframes slideDown {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .nav-link {
@@ -217,12 +224,27 @@ body::before {
   width: 20px;
 }
 
-.hamburger::before { top: -6px; }
-.hamburger::after { top: 6px; }
+.hamburger::before {
+  top: -6px;
+}
 
-.hamburger.open { background: transparent; }
-.hamburger.open::before { top: 0; transform: rotate(45deg); }
-.hamburger.open::after { top: 0; transform: rotate(-45deg); }
+.hamburger::after {
+  top: 6px;
+}
+
+.hamburger.open {
+  background: transparent;
+}
+
+.hamburger.open::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+
+.hamburger.open::after {
+  top: 0;
+  transform: rotate(-45deg);
+}
 
 @media (min-width: 768px) {
   .nav-links {
@@ -233,7 +255,10 @@ body::before {
     border: 0;
     animation: none;
   }
-  .menu-toggle { display: none; }
+
+  .menu-toggle {
+    display: none;
+  }
 }
 
 /* ===== Hero ===== */
@@ -354,8 +379,13 @@ h2 {
   transition: transform var(--transition);
 }
 
-.card-photo.small { min-height: 150px; }
-.card-photo.large { min-height: 280px; }
+.card-photo.small {
+  min-height: 150px;
+}
+
+.card-photo.large {
+  min-height: 280px;
+}
 
 .photo-placeholder {
   color: var(--muted);
@@ -1235,7 +1265,9 @@ button:disabled {
 
 /* ===== Responsive ===== */
 @media (min-width: 768px) {
-  .section { padding: 5rem 0; }
+  .section {
+    padding: 5rem 0;
+  }
 
   .hero-grid {
     grid-template-columns: 1.1fr 0.9fr;
@@ -1243,28 +1275,62 @@ button:disabled {
     gap: 2.5rem;
   }
 
-  .service-grid { grid-template-columns: 1fr 1fr; }
-  .gallery-grid { grid-template-columns: repeat(4, 1fr); }
-  .testimonial-grid { grid-template-columns: repeat(3, 1fr); }
-  .pricing-grid { grid-template-columns: 1fr 1fr; }
-  .option-grid { grid-template-columns: 1fr 1fr; }
+  .service-grid {
+    grid-template-columns: 1fr 1fr;
+  }
 
-  .gallery-grid-full { grid-template-columns: repeat(4, 1fr); }
-  .instagram-grid { grid-template-columns: repeat(6, 1fr); }
+  .gallery-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .testimonial-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .pricing-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .option-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .gallery-grid-full {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .instagram-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
 
   .about-story {
     grid-template-columns: 1fr 1fr;
     align-items: center;
   }
 
-  .team-grid { grid-template-columns: repeat(4, 1fr); }
-  .blog-grid { grid-template-columns: repeat(3, 1fr); }
-  .contact-grid { grid-template-columns: 1fr 1fr; }
+  .team-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 
-  .admin-stats { grid-template-columns: repeat(4, 1fr); }
-  .admin-grid { grid-template-columns: repeat(3, 1fr); }
+  .blog-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
 
-  .footer-grid { grid-template-columns: 1.5fr 1fr 1fr 1.5fr; }
+  .contact-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .admin-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .footer-grid {
+    grid-template-columns: 1.5fr 1fr 1fr 1.5fr;
+  }
 }
 
 /* ===== Focus & Accessibility ===== */

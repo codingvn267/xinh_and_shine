@@ -21,7 +21,7 @@ const csp = [
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://*.clerk.accounts.dev https://clerk.xinhandshine.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
-  `img-src 'self' data: blob: https://*.convex.cloud https://*.stripe.com https://img.clerk.com ${mediaHosts}`,
+  `img-src 'self' data: blob: https://*.convex.cloud https://*.stripe.com https://img.clerk.com https://images.unsplash.com ${mediaHosts}`,
   `connect-src 'self' https://*.convex.cloud https://*.convex.site wss://*.convex.cloud wss://*.convex.site https://*.clerk.accounts.dev https://clerk.xinhandshine.com https://*.sentry.io https://api.stripe.com ${mediaHosts}`,
   "frame-src https://js.stripe.com https://hooks.stripe.com https://*.clerk.accounts.dev",
   "worker-src 'self' blob:",
