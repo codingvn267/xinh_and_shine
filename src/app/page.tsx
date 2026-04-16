@@ -82,10 +82,11 @@ export default function Home() {
                 <Image
                   src="/hero-salon.jpg"
                   alt="Beautiful styled hair at Xinh & Shine Hair Lab"
-                  fill
+                  width={1400}
+                  height={935}
                   priority
                   sizes="(max-width: 768px) 100vw, 680px"
-                  style={{ objectFit: 'cover', objectPosition: 'center 25%' }}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 25%' }}
                 />
               </div>
             </Reveal>
