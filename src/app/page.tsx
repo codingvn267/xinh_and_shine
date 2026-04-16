@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "@/../convex/_generated/api";
@@ -78,7 +79,14 @@ export default function Home() {
             </Reveal>
             <Reveal delay={0.45}>
               <div className="hero-photo-luxe">
-                <div className="photo-placeholder-luxe">Hero Photo</div>
+                <Image
+                  src="/hero-salon.jpg"
+                  alt="Beautiful styled hair at Xinh & Shine Hair Lab"
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 680px"
+                  style={{ objectFit: 'cover', objectPosition: 'center 25%' }}
+                />
               </div>
             </Reveal>
           </div>
