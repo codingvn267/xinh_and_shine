@@ -19,6 +19,7 @@
   --radius-sm: 10px;
   --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   --gradient: linear-gradient(135deg, var(--pink), var(--violet));
+  --serif: var(--font-fraunces), "Fraunces", Georgia, "Times New Roman", serif;
 }
 
 *,
@@ -39,6 +40,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.6;
+  touch-action: manipulation;
 }
 
 /* Subtle ambient gradients */
@@ -88,8 +90,9 @@ body::before {
 .brand {
   text-decoration: none;
   color: var(--text);
-  font-weight: 800;
-  font-size: 1.1rem;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.25rem;
   letter-spacing: -0.01em;
   transition: opacity var(--transition);
 }
@@ -360,11 +363,13 @@ body::before {
 
 /* ===== Typography ===== */
 h2 {
-  font-size: clamp(1.5rem, 4.5vw, 2.1rem);
-  letter-spacing: -0.02em;
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 4.5vw, 2.3rem);
+  letter-spacing: -0.015em;
   margin: 0 0 0.5rem;
-  font-weight: 800;
-  line-height: 1.15;
+  font-weight: 600;
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
 /* ===== Cards (shared) ===== */
@@ -1343,6 +1348,18 @@ button:focus-visible,
   outline-offset: 2px;
 }
 
+/* ===== Reduced Motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* ===== Selection ===== */
 ::selection {
   background: rgba(232, 69, 139, 0.15);
@@ -1384,8 +1401,8 @@ button:focus-visible,
 
 /* ── Hero Luxe ── */
 .hero-luxe {
-  padding: 8rem 0 4rem;
-  text-align: center;
+  padding: 9rem 0 4rem;
+  text-align: left;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -1395,52 +1412,88 @@ button:focus-visible,
 .hero-luxe-inner {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 1.2rem;
+  align-items: flex-start;
+  gap: 1.1rem;
+  max-width: 1120px;
 }
 
 .eyebrow-luxe {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   text-transform: uppercase;
-  letter-spacing: 0.25em;
-  font-size: 0.8rem;
+  letter-spacing: 0.32em;
+  font-size: 0.74rem;
   font-weight: 600;
-  color: var(--rose);
+  color: var(--muted);
   margin: 0;
+}
+
+.eyebrow-luxe::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: var(--pink);
 }
 
 .hero-headline {
-  font-size: clamp(2.4rem, 6vw, 4.5rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-family: var(--serif);
+  font-size: clamp(2.6rem, 6.5vw, 5rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
   margin: 0;
-  max-width: 780px;
-  background: linear-gradient(135deg, var(--text) 40%, var(--pink));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  max-width: 14ch;
+  color: var(--charcoal);
+  text-wrap: balance;
+}
+
+.hero-headline em,
+.hero-headline .accent {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--pink);
 }
 
 .hero-lead {
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   color: var(--muted);
-  max-width: 520px;
-  margin: 0.6rem 0 0;
-  line-height: 1.6;
+  max-width: 46ch;
+  margin: 0.4rem 0 0;
+  line-height: 1.65;
 }
 
 .hero-cta-row {
   display: flex;
   gap: 0.9rem;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
   margin-top: 0.8rem;
 }
 
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.hero-meta .dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--pink);
+}
+
 .hero-photo-luxe {
-  margin-top: 2.5rem;
-  width: min(680px, 100%);
-  aspect-ratio: 16 / 9;
+  margin-top: 3rem;
+  width: 100%;
+  aspect-ratio: 16 / 7;
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: var(--shadow-lg);
@@ -1517,11 +1570,13 @@ button:focus-visible,
 }
 
 .section-headline {
-  font-size: clamp(1.8rem, 4vw, 2.8rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.018em;
   margin: 0 0 2rem;
-  line-height: 1.15;
+  line-height: 1.1;
+  text-wrap: balance;
 }
 
 .section-dark {
@@ -1539,25 +1594,29 @@ button:focus-visible,
 }
 
 .service-card-luxe {
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 2rem 1.5rem;
-  text-align: center;
-  transition: transform var(--transition), box-shadow var(--transition);
+  padding: 2rem 1.6rem;
+  text-align: left;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
 }
 
 .service-card-luxe:hover {
   transform: translateY(-4px);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--shadow);
+  border-color: rgba(255, 101, 73, 0.3);
 }
 
-.service-icon {
-  font-size: 2.2rem;
+.service-number {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--pink);
   display: block;
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.9rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .service-card-luxe h3 {
@@ -1726,6 +1785,7 @@ button:focus-visible,
   font-size: 1.1rem;
   font-weight: 800;
   color: var(--pink);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Testimonials ── */
@@ -1782,8 +1842,9 @@ button:focus-visible,
 }
 
 .booking-box-luxe h2 {
-  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
-  font-weight: 800;
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  font-weight: 500;
   margin: 0 0 0.6rem;
   color: #fff;
 }
@@ -1875,12 +1936,17 @@ button:focus-visible,
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .hero-luxe {
-    padding: 5rem 0 3rem;
+    padding: 6rem 0 3rem;
     min-height: auto;
   }
 
   .hero-headline {
-    font-size: 2rem;
+    font-size: clamp(2.2rem, 11vw, 3rem);
+  }
+
+  .hero-photo-luxe {
+    aspect-ratio: 4 / 3;
+    margin-top: 2rem;
   }
 
   .location-grid {

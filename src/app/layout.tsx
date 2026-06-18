@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Be_Vietnam_Pro, Fraunces } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import ConvexClientProvider from "@/components/ConvexClientProvider";
 import { LangProvider } from "@/components/LangProvider";
@@ -9,6 +9,16 @@ const beVietnamPro = Be_Vietnam_Pro({
   weight: ["400", "500", "700", "800"],
   subsets: ["latin", "vietnamese"],
   variable: "--font-be-vietnam-pro",
+  display: "swap",
+});
+
+// Editorial display serif — gives the brand a hand-crafted, magazine feel
+const fraunces = Fraunces({
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-fraunces",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -33,6 +43,11 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#fdf6f3",
+  colorScheme: "light",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -40,7 +55,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={beVietnamPro.variable}>
+      <body className={`${beVietnamPro.variable} ${fraunces.variable}`}>
         <ClerkProvider>
           <ConvexClientProvider>
             <LangProvider>

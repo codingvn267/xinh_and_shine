@@ -31,10 +31,10 @@ function Reveal({ children, className = "", delay = 0 }: { children: React.React
 
 /* ── Placeholder data ── */
 const SERVICES = [
-  { icon: "✂️", title: "Haircuts & Styling", desc: "Precision cuts, blowouts, and trending styles for every texture and face shape." },
-  { icon: "🎨", title: "Coloring & Highlights", desc: "Balayage, ombré, vivid colors, and root touch-ups with professional-grade products." },
-  { icon: "💄", title: "Makeup Artistry", desc: "Bridal glam, editorial looks, and everyday beauty — flawless from base to lashes." },
-  { icon: "💆", title: "Treatments & Care", desc: "Deep conditioning, keratin smoothing, and scalp therapies to restore and protect." },
+  { num: "01", title: "Haircuts & Styling", desc: "Precision cuts, blowouts, and trending styles for every texture and face shape." },
+  { num: "02", title: "Coloring & Highlights", desc: "Balayage, ombré, vivid colors, and root touch-ups with professional-grade products." },
+  { num: "03", title: "Makeup Artistry", desc: "Bridal glam, editorial looks, and everyday beauty — flawless from base to lashes." },
+  { num: "04", title: "Treatments & Care", desc: "Deep conditioning, keratin smoothing, and scalp therapies to restore and protect." },
 ];
 
 const STYLISTS = [
@@ -77,6 +77,13 @@ export default function Home() {
                 <Link href="/services" className="btn btn-glass">{t.viewServices}</Link>
               </div>
             </Reveal>
+            <Reveal delay={0.4}>
+              <p className="hero-meta">
+                New Hope, Minnesota
+                <span className="dot" aria-hidden="true" />
+                Hair &amp; Makeup Studio
+              </p>
+            </Reveal>
             <Reveal delay={0.45}>
               <div className="hero-photo-luxe">
                 <Image
@@ -104,7 +111,7 @@ export default function Home() {
               {SERVICES.map((svc, i) => (
                 <Reveal key={svc.title} delay={i * 0.1}>
                   <article className="service-card-luxe">
-                    <span className="service-icon">{svc.icon}</span>
+                    <span className="service-number" aria-hidden="true">{svc.num}</span>
                     <h3>{svc.title}</h3>
                     <p>{svc.desc}</p>
                   </article>
@@ -190,7 +197,7 @@ export default function Home() {
                 <Reveal key={p.name} delay={i * 0.1}>
                   <article className="product-card">
                     <div className="product-image-placeholder">
-                      <span>📦</span>
+                      <span aria-hidden="true">📦</span>
                     </div>
                     <h3>{p.name}</h3>
                     <p>{p.desc}</p>
@@ -254,16 +261,16 @@ export default function Home() {
             <div className="location-grid">
               <Reveal delay={0.1}>
                 <div className="location-info">
-                  <h3>📍 Address</h3>
+                  <h3><span aria-hidden="true">📍</span> Address</h3>
                   <p>9109 42nd Ave N<br />New Hope, MN 55427</p>
-                  <h3>📞 Contact</h3>
+                  <h3><span aria-hidden="true">📞</span> Contact</h3>
                   <p><a href="tel:+17630000000">(763) 000-0000</a></p>
                   <p><a href="mailto:hello@xinhandshine.com">hello@xinhandshine.com</a></p>
                 </div>
               </Reveal>
               <Reveal delay={0.2}>
                 <div className="hours-card">
-                  <h3>🕐 Hours</h3>
+                  <h3><span aria-hidden="true">🕐</span> Hours</h3>
                   <ul className="hours-list">
                     <li><span>Monday – Friday</span><span>10 AM – 7 PM</span></li>
                     <li><span>Saturday</span><span>9 AM – 6 PM</span></li>
