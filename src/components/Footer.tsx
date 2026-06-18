@@ -39,9 +39,9 @@ export default function Footer() {
 
         <div>
           <p className="footer-heading">{t.contactTitle}</p>
-          <p className="footer-info">📍 {t.address}: 9109 42nd Ave N, New Hope, MN 55427</p>
-          <p className="footer-info">📞 (763) 000-0000</p>
-          <p className="footer-info">✉️ hello@xinhandshine.com</p>
+          <p className="footer-info"><span aria-hidden="true">📍</span> {t.address}: 9109 42nd Ave N, New Hope, MN 55427</p>
+          <p className="footer-info"><span aria-hidden="true">📞</span> (763) 000-0000</p>
+          <p className="footer-info"><span aria-hidden="true">✉️</span> hello@xinhandshine.com</p>
         </div>
       </div>
 

@@ -73,22 +73,22 @@ export default function ContactPage() {
                   <form onSubmit={handleSubmit} className="contact-form">
                     <label>
                       {t.name}
-                      <input type="text" name="name" className="input" required />
+                      <input type="text" name="name" className="input" autoComplete="name" required />
                     </label>
                     <label>
                       {t.email}
-                      <input type="email" name="email" className="input" required />
+                      <input type="email" name="email" className="input" autoComplete="email" inputMode="email" spellCheck={false} required />
                     </label>
                     <label>
                       {t.phone}
-                      <input type="tel" name="phone" className="input" />
+                      <input type="tel" name="phone" className="input" autoComplete="tel" inputMode="tel" />
                     </label>
                     <label>
                       {t.yourMessage}
                       <textarea name="message" className="input textarea" rows={5} required />
                     </label>
                     <button type="submit" className="btn btn-primary" disabled={sending}>
-                      {sending ? "Sending..." : t.sendMessage}
+                      {sending ? "Sending…" : t.sendMessage}
                     </button>
                   </form>
                 )}

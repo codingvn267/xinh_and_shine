@@ -1350,6 +1350,7 @@ button:focus-visible,
 
 /* ===== Reduced Motion ===== */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

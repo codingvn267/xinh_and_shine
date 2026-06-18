@@ -1,4 +1,4 @@
-import { mutation } from "./_generated/server";
+import { mutation, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { requireAdmin } from "./auth";
 
@@ -45,8 +45,8 @@ export const updateService = mutation({
 });
 
 // Replaces ALL services with a fresh list. Run from the Convex dashboard after updating seed.ts.
-// No auth check — Convex dashboard access is already restricted to deployment owners.
-export const replaceAllServices = mutation({
+// internalMutation: NOT callable from the public client — dashboard/server only.
+export const replaceAllServices = internalMutation({
   args: {},
   handler: async (ctx) => {
 

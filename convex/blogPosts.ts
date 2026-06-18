@@ -8,11 +8,12 @@ export const list = query({
   args: { publishedOnly: v.optional(v.boolean()) },
   handler: async (ctx, args) => {
     if (args.publishedOnly !== false) {
+      // Public blog shows only the 5 most recent published posts.
       return await ctx.db
         .query("blogPosts")
         .withIndex("by_published", (q) => q.eq("isPublished", true))
         .order("desc")
-        .collect();
+        .take(5);
     }
     return await ctx.db.query("blogPosts").order("desc").collect();
   },
@@ -547,9 +548,55 @@ Look được yêu cầu nhiều nhất tại Xinh & Shine Hair Lab mùa xuân n
 
     let count = 0;
     for (const post of posts) {
-      await ctx.db.insert("blogPosts", post);
+      // Upsert by slug so re-running the seed never creates duplicates.
+      const existing = await ctx.db
+        .query("blogPosts")
+        .withIndex("by_slug", (q) => q.eq("slug", post.slug))
+        .collect();
+      if (existing.length > 0) {
+        // Patch the first match, delete any stray duplicates of this slug.
+        await ctx.db.patch(existing[0]._id, post);
+        for (const dupe of existing.slice(1)) await ctx.db.delete(dupe._id);
+      } else {
+        await ctx.db.insert("blogPosts", post);
+      }
       count++;
     }
     return `Seeded ${count} blog posts`;
+  },
+});
+
+// ─── Dedupe & prune: keep one copy of each slug, cap at 5 most-recent ─────────
+export const dedupeAndPrune = mutation({
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
+    const all = await ctx.db.query("blogPosts").order("desc").collect();
+
+    // 1. Remove duplicate slugs (keep the newest of each).
+    const seenSlugs = new Set<string>();
+    let deletedDupes = 0;
+    const survivors: typeof all = [];
+    for (const post of all) {
+      if (seenSlugs.has(post.slug)) {
+        await ctx.db.delete(post._id);
+        deletedDupes++;
+      } else {
+        seenSlugs.add(post.slug);
+        survivors.push(post);
+      }
+    }
+
+    // 2. Keep only the 5 most-recent remaining posts (by publishedAt/createdAt).
+    survivors.sort(
+      (a, b) => (b.publishedAt ?? b.createdAt) - (a.publishedAt ?? a.createdAt),
+    );
+    let deletedOld = 0;
+    for (const post of survivors.slice(5)) {
+      await ctx.db.delete(post._id);
+      deletedOld++;
+    }
+
+    return `Removed ${deletedDupes} duplicate(s) and ${deletedOld} old post(s); ${Math.min(survivors.length, 5)} remain`;
   },
 });

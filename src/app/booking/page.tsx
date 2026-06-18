@@ -178,6 +178,7 @@ export default function BookingPage() {
                       <input
                         type="text"
                         className="input"
+                        autoComplete="name"
                         value={selected.name}
                         onChange={(e) => setSelected({ ...selected, name: e.target.value })}
                       />
@@ -187,6 +188,8 @@ export default function BookingPage() {
                       <input
                         type="tel"
                         className="input"
+                        autoComplete="tel"
+                        inputMode="tel"
                         value={selected.phone}
                         onChange={(e) => setSelected({ ...selected, phone: e.target.value })}
                       />
@@ -196,6 +199,9 @@ export default function BookingPage() {
                       <input
                         type="email"
                         className="input"
+                        autoComplete="email"
+                        inputMode="email"
+                        spellCheck={false}
                         value={selected.email}
                         onChange={(e) => setSelected({ ...selected, email: e.target.value })}
                       />

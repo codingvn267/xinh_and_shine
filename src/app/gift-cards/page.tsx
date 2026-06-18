@@ -88,15 +88,15 @@ export default function GiftCardsPage() {
                 <form className="gift-card-form form-grid" onSubmit={handleSubmit}>
                   <label>
                     {t.recipientName}
-                    <input type="text" name="recipientName" className="input" required />
+                    <input type="text" name="recipientName" className="input" autoComplete="name" required />
                   </label>
                   <label>
                     {t.recipientEmail}
-                    <input type="email" name="recipientEmail" className="input" required />
+                    <input type="email" name="recipientEmail" className="input" autoComplete="email" inputMode="email" spellCheck={false} required />
                   </label>
                   <label>
                     Your name
-                    <input type="text" name="senderName" className="input" />
+                    <input type="text" name="senderName" className="input" autoComplete="name" />
                   </label>
                   <label>
                     {t.personalMessage}

@@ -42,12 +42,12 @@ export default function GalleryPage() {
                     <div style={{ display: "flex", width: "100%", height: "100%" }}>
                       <div style={{ flex: 1, position: "relative" }}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={item.beforeImageUrl} alt="Before" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        <img src={item.beforeImageUrl} alt={`${(lang === "vi" ? item.titleVi : item.titleEn) ?? "Gallery"} — before`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                         <span style={{ position: "absolute", top: 6, left: 6, background: "rgba(0,0,0,0.6)", color: "#fff", fontSize: "0.7rem", padding: "2px 6px", borderRadius: 4 }}>Before</span>
                       </div>
                       <div style={{ flex: 1, position: "relative" }}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={item.afterImageUrl} alt="After" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        <img src={item.afterImageUrl} alt={`${(lang === "vi" ? item.titleVi : item.titleEn) ?? "Gallery"} — after`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                         <span style={{ position: "absolute", top: 6, right: 6, background: "rgba(0,0,0,0.6)", color: "#fff", fontSize: "0.7rem", padding: "2px 6px", borderRadius: 4 }}>After</span>
                       </div>
                     </div>
