@@ -240,6 +240,7 @@ export default function Home() {
           <div className="container">
             <Reveal>
               <div className="booking-box-luxe">
+                <p className="booking-eyebrow">Book Your Appointment</p>
                 <h2>{t.bookingTitle}</h2>
                 <p>{t.bookingText}</p>
                 <div className="hero-cta-row">
