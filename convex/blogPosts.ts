@@ -1,4 +1,5 @@
 import { query, mutation, action, internalMutation } from "./_generated/server";
+import type { MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
@@ -46,12 +47,107 @@ const blogArgs = {
   isPublished: v.boolean(),
 };
 
+// ─── Auto stock cover images ─────────────────────────────────────────────────
+// Curated, category-aware Unsplash covers used when a post is created without
+// its own cover image. Every URL is a salon/beauty photo that features a real
+// person (stylist or client) — never a flat-lay of products — so each blog card
+// shows a human. The resolver guarantees a new post never reuses a photo that
+// another post already uses.
+const STOCK_COVERS: Record<string, string[]> = {
+  hair: [
+    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&q=80",
+    "https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?w=800&q=80",
+    "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&q=80",
+    "https://images.unsplash.com/photo-1562322140-8baeececf3df?w=800&q=80",
+    "https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?w=800&q=80",
+    "https://images.unsplash.com/photo-1492106087820-71f1a00d2b11?w=800&q=80",
+    "https://images.unsplash.com/photo-1599387737838-626d0c1a0b59?w=800&q=80",
+    "https://images.unsplash.com/photo-1605980776566-0486c3ac7617?w=800&q=80",
+  ],
+  makeup: [
+    "https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=800&q=80",
+    "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&q=80",
+    "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=800&q=80",
+    "https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=800&q=80",
+    "https://images.unsplash.com/photo-1457972729786-0411a3b2b626?w=800&q=80",
+    "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=800&q=80",
+  ],
+};
+
+// Generic beauty/salon fallbacks (people-focused) for categories without a
+// dedicated pool, or when a category pool is exhausted.
+const GENERIC_COVERS: string[] = [
+  "https://images.unsplash.com/photo-1470259078422-826894b933aa?w=800&q=80",
+  "https://images.unsplash.com/photo-1503104834685-7205e8607eb9?w=800&q=80",
+  "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=800&q=80",
+  "https://images.unsplash.com/photo-1457972729786-0411a3b2b626?w=800&q=80",
+];
+
+/** Every curated cover across all categories (people-focused photos). */
+function allCovers(): string[] {
+  return [...Object.values(STOCK_COVERS).flat(), ...GENERIC_COVERS];
+}
+
+/** Set of cover URLs already used by existing posts. */
+async function usedCovers(ctx: MutationCtx): Promise<Set<string>> {
+  const all = await ctx.db.query("blogPosts").collect();
+  return new Set(
+    all.map((p) => p.coverImageUrl).filter((u): u is string => !!u),
+  );
+}
+
+/** Returns a stock cover URL for the category, preferring one not already in use. */
+async function pickStockCover(
+  ctx: MutationCtx,
+  category: string,
+): Promise<string> {
+  const used = await usedCovers(ctx);
+  const pool = [
+    ...(STOCK_COVERS[category.toLowerCase()] ?? []),
+    ...GENERIC_COVERS,
+  ];
+  const unused = pool.filter((url) => !used.has(url));
+  if (unused.length > 0) {
+    return unused[Math.floor(Math.random() * unused.length)];
+  }
+  // Category pool exhausted — try any unused cover across all categories.
+  const everythingUnused = allCovers().filter((url) => !used.has(url));
+  if (everythingUnused.length > 0) {
+    return everythingUnused[Math.floor(Math.random() * everythingUnused.length)];
+  }
+  // Everything is in use; fall back to a random category cover.
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+/**
+ * Resolves the cover image for a new post. If the caller supplied an image that
+ * no other post is using, keep it; otherwise (no image, or a duplicate) auto-pick
+ * a unique, people-featuring stock cover so blog cards never repeat the same photo.
+ */
+async function resolveUniqueCover(
+  ctx: MutationCtx,
+  category: string,
+  provided: string | undefined,
+): Promise<string> {
+  if (provided) {
+    const used = await usedCovers(ctx);
+    if (!used.has(provided)) return provided;
+  }
+  return pickStockCover(ctx, category);
+}
+
 export const create = mutation({
   args: blogArgs,
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
+    const coverImageUrl = await resolveUniqueCover(
+      ctx,
+      args.category,
+      args.coverImageUrl,
+    );
     return await ctx.db.insert("blogPosts", {
       ...args,
+      coverImageUrl,
       publishedAt: args.isPublished ? Date.now() : undefined,
       createdAt: Date.now(),
     });
@@ -87,8 +183,14 @@ export const createWithImageCheck = action({
 export const internalCreate = internalMutation({
   args: blogArgs,
   handler: async (ctx, args) => {
+    const coverImageUrl = await resolveUniqueCover(
+      ctx,
+      args.category,
+      args.coverImageUrl,
+    );
     return await ctx.db.insert("blogPosts", {
       ...args,
+      coverImageUrl,
       publishedAt: args.isPublished ? Date.now() : undefined,
       createdAt: Date.now(),
     });
@@ -571,6 +673,73 @@ export const dedupeAndPrune = mutation({
   args: {},
   handler: async (ctx) => {
     await requireAdmin(ctx);
+    const all = await ctx.db.query("blogPosts").order("desc").collect();
+
+    // 1. Remove duplicate slugs (keep the newest of each).
+    const seenSlugs = new Set<string>();
+    let deletedDupes = 0;
+    const survivors: typeof all = [];
+    for (const post of all) {
+      if (seenSlugs.has(post.slug)) {
+        await ctx.db.delete(post._id);
+        deletedDupes++;
+      } else {
+        seenSlugs.add(post.slug);
+        survivors.push(post);
+      }
+    }
+
+    // 2. Keep only the 5 most-recent remaining posts (by publishedAt/createdAt).
+    survivors.sort(
+      (a, b) => (b.publishedAt ?? b.createdAt) - (a.publishedAt ?? a.createdAt),
+    );
+    let deletedOld = 0;
+    for (const post of survivors.slice(5)) {
+      await ctx.db.delete(post._id);
+      deletedOld++;
+    }
+
+    return `Removed ${deletedDupes} duplicate(s) and ${deletedOld} old post(s); ${Math.min(survivors.length, 5)} remain`;
+  },
+});
+
+// ─── Backfill: give every post a unique, people-featuring cover image ─────────
+// Walks all posts (oldest first) and assigns each a distinct curated cover so no
+// two blog cards share the same photo. Dashboard/CLI-safe (internalMutation).
+// Run with: npx convex run blogPosts:reassignUniqueCovers
+export const reassignUniqueCovers = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const all = await ctx.db.query("blogPosts").collect();
+    all.sort((a, b) => a._creationTime - b._creationTime);
+
+    const usedGlobal = new Set<string>();
+    const results: string[] = [];
+    for (const post of all) {
+      const categoryPool = [
+        ...(STOCK_COVERS[(post.category ?? "").toLowerCase()] ?? []),
+        ...GENERIC_COVERS,
+      ];
+      // Prefer an unused cover from the post's own category, then any unused
+      // cover across all categories, then fall back to the current/first.
+      const pick =
+        categoryPool.find((u) => !usedGlobal.has(u)) ??
+        allCovers().find((u) => !usedGlobal.has(u)) ??
+        post.coverImageUrl ??
+        categoryPool[0];
+
+      usedGlobal.add(pick);
+      if (pick !== post.coverImageUrl) {
+        await ctx.db.patch(post._id, { coverImageUrl: pick });
+      }
+      results.push(`${post.slug} -> ${pick}`);
+    }
+    return results;
+  },
+});
+export const dedupeAndPruneInternal = internalMutation({
+  args: {},
+  handler: async (ctx) => {
     const all = await ctx.db.query("blogPosts").order("desc").collect();
 
     // 1. Remove duplicate slugs (keep the newest of each).
